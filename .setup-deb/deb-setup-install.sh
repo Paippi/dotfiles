@@ -11,9 +11,10 @@ echo "Installing packages..."
 sudo apt-get update
 sudo apt-get install -y \
     sway swaybg swayidle swaylock xwayland waybar fuzzel foot wl-clipboard  \
-    xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl     \
+    xdg-desktop-portal-wlr grim slurp playerctl brightnessctl              \
+    gettext-base autoconf automake pkg-config                              \
     htop unzip neovim build-essential git curl wget ranger                 \
-    alsa-utils pipewire-pulse wireplumber pavucontrol                      \
+    alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
     firefox-esr flatpak                                                    \
     fontconfig ttf-bitstream-vera fonts-font-awesome fonts-powerline       \
     fonts-inter powerline                                                  \
@@ -39,6 +40,19 @@ rm -f "$tmp_zip"
 fc-cache -f
 
 echo "Setup i3blocks..."
+# Debian stable ships i3blocks 1.4, which can't read the 1.5-style config
+# used by i3blocks-contrib (SCRIPT_DIR=..., per-block variables).
+# Build 1.5 from source into /usr/local instead.
+if [ -x /usr/local/bin/i3blocks ]; then
+    echo "i3blocks 1.5 already built, skipping."
+else
+    sudo apt-get remove -y i3blocks 2>/dev/null || true
+    i3blocks_src="$(mktemp -d)"
+    git clone --depth 1 --branch 1.5 https://github.com/vivien/i3blocks.git "$i3blocks_src"
+    (cd "$i3blocks_src" && ./autogen.sh && ./configure && make && sudo make install)
+    rm -rf "$i3blocks_src"
+fi
+
 i3blocks_dir="$HOME/.config/i3blocks"
 if [ -d "$i3blocks_dir/.git" ]; then
     echo "i3blocks-contrib already cloned, updating."

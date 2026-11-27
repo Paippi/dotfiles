@@ -18,14 +18,20 @@ set $menu fuzzel
 ### Input / output ##########################################################
 
 # Keyboard layout (X11 setxkbmap settings don't apply under sway).
-# Uncomment and adjust:
 input type:keyboard {
     xkb_layout fi
-    # xkb_options caps:escape
 }
 
-# Wallpaper (replaces feh --bg-scale)
-output * bg $HOME/kuvat/current.jpg stretch
+# Wallpaper (replaces feh --bg-scale). Run through swaybg rather than
+# `output * bg` so a machine without the image doesn't get a config error.
+exec swaybg -i $HOME/kuvat/current.jpg -m stretch
+
+# Machine-specific settings (monitor layout, scaling, etc.) go in
+# ~/.config/sway/config.d/, which can stay out of the dotfiles repo.
+# Example ~/.config/sway/config.d/outputs:
+#   output DP-1 resolution 2560x1440 position 0 0
+#   output eDP-1 scale 1.25 position 2560 0
+include ~/.config/sway/config.d/*
 
 # use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod normal
@@ -148,6 +154,8 @@ for_window [class="Spotify"] move to workspace $ws10
 assign [app_id="firefox-esr"] $ws1
 assign [app_id="firefox"] $ws1
 assign [app_id="org.telegram.desktop"] $ws4
+assign [class="TelegramDesktop"] $ws4
+assign [class="discord"] $ws4
 assign [app_id="discord"] $ws4
 
 ### Scratchpads #############################################################
@@ -239,9 +247,10 @@ bindsym XF86AudioPlay exec playerctl play-pause
 bindsym XF86AudioNext exec playerctl next
 bindsym XF86AudioPrev exec playerctl previous
 # wpctl talks to PipeWire directly (amixer's Master control may not exist)
-bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-
-bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+
-bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+# pkill -RTMIN+10 refreshes the [volume] block (signal=10) right away
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%- && pkill -RTMIN+10 i3blocks
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+ && pkill -RTMIN+10 i3blocks
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && pkill -RTMIN+10 i3blocks
 
 bindsym XF86MonBrightnessUp exec brightnessctl set -- +10%
 bindsym XF86MonBrightnessDown exec brightnessctl set -- -10%
