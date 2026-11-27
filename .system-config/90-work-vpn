@@ -1,0 +1,26 @@
+#!/bin/sh
+# NetworkManager dispatcher script: bring the work VPN up whenever any
+# network connection comes up (any Wi-Fi, wired, etc., including new ones).
+#
+# Location: /etc/NetworkManager/dispatcher.d/90-work-vpn
+# Must be owned by root and not writable by group/others:
+#   sudo install -m 755 -o root -g root 90-work-vpn /etc/NetworkManager/dispatcher.d/
+
+VPN="Bittium OVPN"   # the VPN's NAME as shown by: nmcli connection show
+
+ACTION="$2"
+
+# Only react to a normal connection coming up.
+[ "$ACTION" = "up" ] || exit 0
+
+# Ignore the VPN's own tunnel device and loopback.
+case "$DEVICE_IFACE" in
+    tun*|tap*|lo) exit 0 ;;
+esac
+
+# Already connected or connecting? Then nothing to do.
+if nmcli -t -f NAME,STATE connection show --active | grep -q "^${VPN}:"; then
+    exit 0
+fi
+
+nmcli connection up "$VPN" >/dev/null 2>&1 &
