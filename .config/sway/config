@@ -169,8 +169,8 @@ bindsym $mod+o [app_id="pinggi"] scratchpad show, move position center
 # reload the configuration file (sway has no in-place restart; reload is enough)
 bindsym $mod+Shift+c reload
 
-# exit sway
-bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+# power menu: lock, logout, suspend, reboot, power off (replaces the exit prompt)
+bindsym $mod+Shift+e exec ~/.config/sway/power-menu.sh
 
 # lock screen (was i3lock)
 bindsym $mod+Shift+x exec swaylock --color 002b36
