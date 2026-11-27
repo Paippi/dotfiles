@@ -1,0 +1,20 @@
+# Work machine only: Firefox web apps on workspace 4.
+# Location: ~/.config/sway/config.d/work-apps (keep it out of the dotfiles repo)
+#
+# Fill in the two placeholders for each app:
+#   DESKTOP-NAME  the web app's .desktop file name without ".desktop".
+#                 List them with: ls ~/.local/share/applications | grep -i firefox
+#   APP-ID        what the window reports to sway. Open the app, then run:
+#                 swaymsg -t get_tree | grep '"app_id"'
+
+set $teams_desktop   firefox.webapp-f3b6b49e-125c-4884-b93e-9e03322c2f1d
+set $outlook_desktop firefox.webapp-c241051c-04ad-45ba-b232-3c16d4fce62a
+set $zulip_desktop   firefox.webapp-78f71755-045e-4827-97ec-aa520f067ebb
+
+assign [app_id="$teams_desktop"]    $ws4
+assign [app_id="$outlook_desktop"]  $ws4
+assign [app_id="$zulip_desktop"]    $ws4
+
+# Started one after another: launching several Firefox windows at the same
+# instant can trip over Firefox's profile lock.
+exec sh -c 'gtk-launch $teams_desktop; sleep 3; gtk-launch $outlook_desktop; sleep 3; gtk-launch $zulip_desktop'
