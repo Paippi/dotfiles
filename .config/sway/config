@@ -150,7 +150,7 @@ bindsym $mod+Shift+0 move container to workspace $ws10
 
 # Native Wayland apps are matched by app_id, XWayland apps by class.
 # Check what a window reports with: swaymsg -t get_tree | grep -e app_id -e '"class"'
-for_window [class="Spotify"] move to workspace $ws10
+for_window [app_id="spotify"] move to workspace $ws10
 assign [app_id="firefox-esr"] $ws1
 assign [app_id="firefox"] $ws1
 assign [app_id="org.telegram.desktop"] $ws4
