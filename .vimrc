@@ -163,6 +163,12 @@ set completeopt=menu,menuone,preview,noselect,noinsert
 
 " Theme
 set t_Co=256
+" Neovim 0.10+ turns on true colour by itself, but only after this file has
+" run. PaperColor then only has 256-colour values and looks wrong until it's
+" reloaded. Turning it on here makes PaperColor load its true-colour values.
+if has('nvim')
+  set termguicolors
+endif
 set background=dark
 " silent! so a missing theme (e.g. before :PluginInstall) isn't an error
 silent! colorscheme PaperColor
