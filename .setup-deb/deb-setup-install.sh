@@ -84,12 +84,13 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 
 echo "Installing vim dependencies..."
 # On Debian, the neovim package provides the `vim` command.
-vim -c ':PluginInstall' -c 'qa!'
+vim +PluginInstall +qall || echo "Warning: vim reported errors during PluginInstall, continuing." >&2
 (cd "$HOME/.vim/bundle/command-t/lua/wincent/commandt/lib" && make)
 (cd "$HOME/.vim/bundle/coc.nvim" && npm ci)
 
 echo "Installing CoC Addons..."
 echo "You might need to install these manually if vim exits before waiting for the downloads to finish..."
-vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!'
+vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!' \
+    || echo "Warning: CocInstall reported errors, run it again inside vim." >&2
 
 echo "Done. Log out and back in, then start sway from a TTY with: sway"

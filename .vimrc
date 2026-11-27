@@ -17,7 +17,7 @@ set directory=~/.vim/backups
 " Bindings
 map <C-t> :TagbarToggle<CR>
 map <F6> :setlocal spell! spelllang=en_us <CR>
-map <F9> :!clear && python % <CR>
+map <F9> :!clear && python3 % <CR>
 nmap ,c :%s///gn <CR>
 nnoremap <C-LeftMouse> :ALEGoToDefinition<CR>
 nnoremap <C-f> :NERDTreeFind<CR>
@@ -33,12 +33,11 @@ nnoremap <Leader>f :CommandT<CR>
 let g:ale_completion_enabled = 1
 let g:ale_fixers = {'rust': ['rustfmt', 'trim_whitespace', 'remove_trailing_lines'], 'python': ['black', 'trim_whitespace', 'remove_trailing_lines']}
 let g:ale_linters = {'python': ['pylint']}
-let g:ale_python_executable='python'
+" Debian has no `python` command, only python3
+let g:ale_python_executable='python3'
 let g:ale_fix_on_save = 1
 let g:CommandTPreferredImplementation='lua'
 let mapleader = ","
-let g:jedi#auto_initialization = 1
-let g:jedi#popup_select_first = 1
 
 " Plugins. Install using `PluginInstall`
 call vundle#begin()
@@ -52,7 +51,6 @@ Plugin 'airblade/vim-gitgutter'
 Plugin 'tpope/vim-fugitive'
 Plugin 'wincent/command-t.git'
 Plugin 'rstacruz/sparkup', {'rtp': 'vim/'}
-Plugin 'davidhalter/jedi-vim'
 Plugin 'auwsmit/vim-active-numbers'
 Plugin 'preservim/nerdtree'
 call vundle#end()            " required
@@ -104,10 +102,11 @@ if has("autocmd")
 
   " Start NERDTree. If a file is specified, move the cursor to its window.
   autocmd StdinReadPre * let s:std_in=1
-  autocmd VimEnter * NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif
+  " Only if NERDTree is installed, so :PluginInstall on a fresh machine works.
+  autocmd VimEnter * if exists(':NERDTree') | NERDTree | if argc() > 0 || exists("s:std_in") | wincmd p | endif | endif
   " Exit Vim if NERDTree is the only window remaining in the only tab.
   autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | call feedkeys(":quit\<CR>:\<BS>") | endif
-  autocmd BufWinEnter * if !(&buftype == "quickfix" || &buftype == "nofile") && getcmdwintype() == '' | silent NERDTreeMirror | endif
+  autocmd BufWinEnter * if !(&buftype == "quickfix" || &buftype == "nofile") && getcmdwintype() == '' | silent! NERDTreeMirror | endif
 
   augroup END
 
@@ -165,4 +164,5 @@ set completeopt=menu,menuone,preview,noselect,noinsert
 " Theme
 set t_Co=256
 set background=dark
-colorscheme PaperColor
+" silent! so a missing theme (e.g. before :PluginInstall) isn't an error
+silent! colorscheme PaperColor
