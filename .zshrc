@@ -106,10 +106,11 @@ ranger() {
 LS_COLORS=$LS_COLORS:'di=35' ; export LS_COLORS
 
 # PYENV
+export PIPENV_IGNORE_VIRTUALENVS=1
+export PATH="$HOME/.pipenv-venv/bin:$PATH"
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-# eval "$(pyenv virtualenv-init -)"
+eval "$(pyenv init - zsh)"
 
 alias vim=nvim
 alias python=python3
@@ -117,8 +118,6 @@ alias python=python3
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-function config {
-   /usr/bin/git --git-dir=$HOME/.dotcfg/ --work-tree=$HOME $@
-}
+config() { command git --git-dir="$HOME/.dotcfg" --work-tree="$HOME" "$@"; }
 powerline-daemon -q
 . /usr/share/powerline/bindings/zsh/powerline.zsh

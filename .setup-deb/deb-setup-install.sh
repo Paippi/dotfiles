@@ -79,6 +79,41 @@ else
     git clone https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim"
 fi
 
+echo "Installing pyenv build dependencies..."
+sudo apt-get install -y \
+    libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev       \
+    libncurses-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev  \
+    liblzma-dev python3-venv
+
+echo "Installing pyenv..."
+# Not packaged in Debian; this is the upstream install method.
+export PYENV_ROOT="$HOME/.pyenv"
+if [ -d "$PYENV_ROOT" ]; then
+    echo "pyenv already installed, updating."
+    git -C "$PYENV_ROOT" pull --ff-only || echo "Warning: couldn't update pyenv." >&2
+else
+    git clone https://github.com/pyenv/pyenv.git "$PYENV_ROOT"
+fi
+if ! grep -qs 'pyenv init' "$HOME/.zshrc"; then
+    echo "Note: add these lines to your .zshrc (dotfiles) to enable pyenv:" >&2
+    echo '  export PYENV_ROOT="$HOME/.pyenv"' >&2
+    echo '  [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"' >&2
+    echo '  eval "$(pyenv init - zsh)"' >&2
+fi
+
+echo "Installing pipenv..."
+# pipenv's recommended method: its own venv in ~/.pipenv-venv.
+# Re-running upgrades pipenv. Debian needs python3-venv for this.
+if [ ! -x "$HOME/.pipenv-venv/bin/pip" ]; then
+    python3 -m venv "$HOME/.pipenv-venv"
+fi
+"$HOME/.pipenv-venv/bin/pip" install --upgrade pipenv
+if ! grep -qs '.pipenv-venv' "$HOME/.zshrc"; then
+    echo "Note: add these lines to your .zshrc (dotfiles) to use pipenv:" >&2
+    echo '  export PIPENV_IGNORE_VIRTUALENVS=1' >&2
+    echo '  export PATH="$HOME/.pipenv-venv/bin:$PATH"' >&2
+fi
+
 echo "Installing rust..."
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 
