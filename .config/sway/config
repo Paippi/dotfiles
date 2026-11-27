@@ -24,7 +24,7 @@ input type:keyboard {
 
 # Wallpaper (replaces feh --bg-scale). Run through swaybg rather than
 # `output * bg` so a machine without the image doesn't get a config error.
-exec swaybg -i $HOME/kuvat/current.jpg -m stretch
+exec swaybg -i $HOME/pictures/current.jpg -m stretch
 
 # Machine-specific settings (monitor layout, scaling, etc.) go in
 # ~/.config/sway/config.d/, which can stay out of the dotfiles repo.
