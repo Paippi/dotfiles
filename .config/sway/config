@@ -262,6 +262,10 @@ exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] || exec flatpak run org.tel
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 
+# Tell apps (Firefox and the sites in it, GTK apps) that dark is preferred.
+# Set on every login, so any machine using this config gets it.
+exec_always gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+
 # Machine-specific settings (monitor layout, scaling, work apps, etc.) go in
 # ~/.config/sway/config.d/, which can stay out of the dotfiles repo.
 # Included near the end so those files can use $ws1..$ws10 and $term.
