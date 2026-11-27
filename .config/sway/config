@@ -1,0 +1,260 @@
+# sway config, converted from i3 config (v4)
+# Location: ~/.config/sway/config
+# Reference: man 5 sway
+
+# Font for window titles and the bar.
+# San Francisco replaced with Inter (fonts-inter).
+font pango:Inter 10
+
+set $up k
+set $down j
+set $left h
+set $right l
+set $mod Mod4
+
+set $term foot
+set $menu fuzzel
+
+### Input / output ##########################################################
+
+# Keyboard layout (X11 setxkbmap settings don't apply under sway).
+# Uncomment and adjust:
+input type:keyboard {
+    xkb_layout fi
+    # xkb_options caps:escape
+}
+
+# Wallpaper (replaces feh --bg-scale)
+output * bg $HOME/kuvat/current.jpg stretch
+
+# use Mouse+$mod to drag floating windows to their wanted position
+floating_modifier $mod normal
+
+### Basics ##################################################################
+
+# start a terminal
+bindsym $mod+Return exec $term
+bindsym $mod+Shift+Return exec $term -e ranger
+
+# kill focused window
+bindsym $mod+Shift+q kill
+
+# program launcher (was rofi)
+bindsym $mod+d exec $menu
+
+# change focus
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# move focused window
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# move workspace to another display/monitor
+bindsym $mod+Shift+Ctrl+$left move workspace to output left
+bindsym $mod+Shift+Ctrl+$right move workspace to output right
+
+# split in horizontal / vertical orientation
+bindsym $mod+y split h
+bindsym $mod+u split v
+
+# enter fullscreen mode for the focused container
+bindsym $mod+f fullscreen toggle
+
+# change container layout (stacked, tabbed, toggle split)
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# toggle tiling / floating
+bindsym $mod+Shift+space floating toggle
+
+# change focus between tiling / floating windows
+bindsym $mod+space focus mode_toggle
+
+# focus the parent container
+bindsym $mod+a focus parent
+
+# move the currently focused window to the scratchpad
+bindsym $mod+Shift+minus move scratchpad
+
+# Show the next scratchpad window or hide the focused scratchpad window.
+bindsym $mod+minus scratchpad show
+
+### Workspaces ##############################################################
+
+#variabbelit workspaceille
+set $ws1 "1: Browser "
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4: Communication "
+set $ws5 "5: "
+set $ws10 "10: Music "
+
+# switch to workspace
+bindsym $mod+1 workspace $ws1
+bindsym $mod+2 workspace $ws2
+bindsym $mod+3 workspace $ws3
+bindsym $mod+4 workspace $ws4
+bindsym $mod+5 workspace $ws5
+bindsym $mod+6 workspace 6
+bindsym $mod+7 workspace 7
+bindsym $mod+8 workspace 8
+bindsym $mod+9 workspace 9
+bindsym $mod+0 workspace $ws10
+
+bindsym KP_End workspace $ws1
+bindsym KP_Down workspace $ws2
+bindsym KP_Next workspace $ws3
+bindsym KP_Left workspace $ws4
+bindsym KP_Begin workspace $ws5
+bindsym KP_Right workspace 6
+bindsym KP_Home workspace 7
+bindsym KP_Up workspace 8
+bindsym KP_Prior workspace 9
+bindsym KP_Insert workspace $ws10
+
+# move focused container to workspace
+bindsym $mod+Shift+1 move container to workspace $ws1
+bindsym $mod+Shift+2 move container to workspace $ws2
+bindsym $mod+Shift+3 move container to workspace $ws3
+bindsym $mod+Shift+4 move container to workspace $ws4
+bindsym $mod+Shift+5 move container to workspace $ws5
+bindsym $mod+Shift+6 move container to workspace 6
+bindsym $mod+Shift+7 move container to workspace 7
+bindsym $mod+Shift+8 move container to workspace 8
+bindsym $mod+Shift+9 move container to workspace 9
+bindsym $mod+Shift+0 move container to workspace $ws10
+
+# Native Wayland apps are matched by app_id, XWayland apps by class.
+# Check what a window reports with: swaymsg -t get_tree | grep -e app_id -e '"class"'
+for_window [class="Spotify"] move to workspace $ws10
+assign [app_id="firefox-esr"] $ws1
+assign [app_id="firefox"] $ws1
+assign [app_id="org.telegram.desktop"] $ws4
+assign [app_id="discord"] $ws4
+
+### Scratchpads #############################################################
+
+# Python calculator on a scratchpad window: $mod + p
+for_window [app_id="math"] floating enable, resize set 800 300, move scratchpad
+exec $term --app-id=math --font=monospace:pixelsize=24 python3 -q
+bindsym $mod+p [app_id="math"] scratchpad show, move position center
+
+# ping on a scratchpad window: $mod + o
+for_window [app_id="pinggi"] floating enable, resize set 530 300, move scratchpad
+exec $term --app-id=pinggi --font=monospace:pixelsize=14 ping 8.8.8.8
+bindsym $mod+o [app_id="pinggi"] scratchpad show, move position center
+
+### Session #################################################################
+
+# reload the configuration file (sway has no in-place restart; reload is enough)
+bindsym $mod+Shift+c reload
+
+# exit sway
+bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+
+# lock screen (was i3lock)
+bindsym $mod+Shift+x exec swaylock --color 002b36
+
+### Resize mode #############################################################
+
+mode "resize" {
+    bindsym $left       resize shrink width 10 px or 10 ppt
+    bindsym $down       resize grow height 10 px or 10 ppt
+    bindsym $up         resize shrink height 10 px or 10 ppt
+    bindsym $right      resize grow width 10 px or 10 ppt
+
+    bindsym Left        resize shrink width 10 px or 10 ppt
+    bindsym Down        resize grow height 10 px or 10 ppt
+    bindsym Up          resize shrink height 10 px or 10 ppt
+    bindsym Right       resize grow width 10 px or 10 ppt
+
+    # back to normal: Enter or Escape
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+### Appearance ##############################################################
+
+set $bg-color            #2f343f
+set $inactive-bg-color   #2f343f
+set $text-color          #f3f4f5
+set $inactive-text-color #676E7D
+set $urgent-bg-color     #E53935
+
+# window colors
+#                       border              background         text                 indicator
+client.focused          $bg-color           $bg-color          $text-color          #00ff00
+client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00
+client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00
+client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color          #00ff00
+
+# 3px borders for every window (the i3 [class="^.*"] rule only matched X11 apps)
+default_border pixel 3
+default_floating_border pixel 3
+hide_edge_borders both
+# gaps inner 4
+# gaps outer 1
+# smart_gaps on
+
+bar {
+    status_command i3blocks -c ~/.config/i3blocks/config
+    position top
+    colors {
+        background $bg-color
+        separator #757575
+        #                  border             background         text
+        focused_workspace  $bg-color          $bg-color          $text-color
+        inactive_workspace $inactive-bg-color $inactive-bg-color $inactive-text-color
+        urgent_workspace   $urgent-bg-color   $urgent-bg-color   $text-color
+    }
+}
+
+for_window [class="Steam"] floating enable
+for_window [class="Event Tester"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [app_id="pavucontrol"] floating enable
+
+### Media keys ##############################################################
+
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+# wpctl talks to PipeWire directly (amixer's Master control may not exist)
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 1%+
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+
+bindsym XF86MonBrightnessUp exec brightnessctl set -- +10%
+bindsym XF86MonBrightnessDown exec brightnessctl set -- -10%
+
+# screenshot of a selected area to the clipboard (was import | xclip)
+bindsym --release $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy -t image/png
+
+### Autostart ###############################################################
+
+exec flatpak run com.spotify.Client
+exec flatpak run org.telegram.desktop
+
+# Let portals (screen sharing, file pickers) find the Wayland session
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+
+include /etc/sway/config.d/*

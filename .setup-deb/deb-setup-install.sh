@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Debian setup: sway desktop, fonts, shell and editor tooling.
+set -euo pipefail
+
+if ! command -v sudo >/dev/null 2>&1; then
+    echo "Error: sudo is not installed. As root run: apt install sudo && usermod -aG sudo $USER" >&2
+    exit 1
+fi
+
+echo "Installing packages..."
+sudo apt-get update
+sudo apt-get install -y \
+    sway swaybg swayidle swaylock xwayland waybar fuzzel foot wl-clipboard  \
+    xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl     \
+    htop unzip neovim build-essential git curl wget ranger                 \
+    alsa-utils pipewire-pulse wireplumber pavucontrol                      \
+    firefox-esr flatpak                                                    \
+    fontconfig ttf-bitstream-vera fonts-font-awesome fonts-powerline       \
+    fonts-inter powerline                                                  \
+    universal-ctags nodejs npm                                             \
+    sysstat iw acpi iwd dhcpcd openssh-client openssh-server               \
+    systemd-resolved imagemagick zsh util-linux linux-headers-amd64 dkms
+
+echo "Installing Spotify and Telegram from Flathub..."
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install -y --noninteractive flathub com.spotify.Client org.telegram.desktop
+
+echo "Installing SourceCodePro Nerd Font..."
+font_dir="$HOME/.local/share/fonts/SourceCodePro-Nerd"
+mkdir -p "$font_dir"
+tmp_zip="$(mktemp --suffix=.zip)"
+curl -fsSL -o "$tmp_zip" \
+    https://github.com/ryanoasis/nerd-fonts/releases/latest/download/SourceCodePro.zip
+unzip -oq "$tmp_zip" -d "$font_dir"
+rm -f "$tmp_zip"
+fc-cache -f
+
+echo "Installing oh-my-zsh..."
+if [ -d "$HOME/.oh-my-zsh" ]; then
+    echo "oh-my-zsh already installed, skipping."
+else
+    # KEEP_ZSHRC keeps the .zshrc from your dotfiles; RUNZSH=no stops the
+    # installer from opening a zsh shell and pausing this script.
+    RUNZSH=no KEEP_ZSHRC=yes \
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+echo "Installing vim plugin manager Vundle..."
+if [ -d "$HOME/.vim/bundle/Vundle.vim" ]; then
+    echo "Vundle already installed, skipping."
+else
+    mkdir -p "$HOME/.vim/bundle"
+    git clone https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim"
+fi
+
+echo "Installing rust..."
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+
+echo "Installing vim dependencies..."
+# On Debian, the neovim package provides the `vim` command.
+vim -c ':PluginInstall' -c 'qa!'
+(cd "$HOME/.vim/bundle/command-t/lua/wincent/commandt/lib" && make)
+(cd "$HOME/.vim/bundle/coc.nvim" && npm ci)
+
+echo "Installing CoC Addons..."
+echo "You might need to install these manually if vim exits before waiting for the downloads to finish..."
+vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!'
+
+echo "Done. Log out and back in, then start sway from a TTY with: sway"
