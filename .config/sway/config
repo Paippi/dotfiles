@@ -256,7 +256,8 @@ bindsym --release $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy -t image/png
 ### Autostart ###############################################################
 
 exec flatpak run com.spotify.Client
-exec flatpak run org.telegram.desktop
+# Telegram only on machines without the work apps (config.d/work-apps).
+exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] || exec flatpak run org.telegram.desktop'
 
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway

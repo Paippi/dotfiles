@@ -55,9 +55,12 @@ if [ "$BACKPORTS_KERNEL" -eq 1 ]; then
     echo "Installing kernel and audio firmware from backports..."
     codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
     backports_list="/etc/apt/sources.list.d/backports.list"
-    if ! grep -rqs "${codename}-backports" /etc/apt/sources.list /etc/apt/sources.list.d/; then
+    if ! sudo grep -rqs "${codename}-backports" /etc/apt/sources.list /etc/apt/sources.list.d/; then
         echo "deb http://deb.debian.org/debian ${codename}-backports main non-free-firmware" \
             | sudo tee "$backports_list" >/dev/null
+        # sudo tee follows your umask; apt sources must be world-readable or
+        # apt run as a normal user (apt policy, apt list) can't read them.
+        sudo chmod 0644 "$backports_list"
         sudo apt-get update
     fi
     # The out-of-tree OpenVPN DCO module doesn't build on newer kernels (the
