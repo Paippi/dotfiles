@@ -23,3 +23,6 @@ for_window [app_id="$kellokortti_desktop"]   move container to workspace $ws2
 exec ~/.config/sway/work-apps.sh $outlook_desktop $teams_desktop $zulip_desktop
 
 exec sh -c 'gtk-launch $kellokortti_desktop'
+
+# Connect the VPN at login, retrying for up to a minute while Wi-Fi connects.
+exec sh -c 'for i in $(seq 30); do nmcli connection up "Bittium OVPN" >/dev/null 2>&1 && exit 0; sleep 2; done'
