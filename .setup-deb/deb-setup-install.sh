@@ -2,6 +2,23 @@
 # Debian setup: sway desktop, fonts, shell and editor tooling.
 set -euo pipefail
 
+BACKPORTS_KERNEL=0
+
+usage() {
+    echo "Usage: $0 [--backports-kernel]"
+    echo "  --backports-kernel   Install the newer kernel and audio firmware from"
+    echo "                       Debian backports (needed e.g. for ThinkPad P16 Gen 3 audio)"
+}
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --backports-kernel) BACKPORTS_KERNEL=1 ;;
+        -h|--help)          usage; exit 0 ;;
+        *)                  echo "Unknown option: $1" >&2; usage >&2; exit 1 ;;
+    esac
+    shift
+done
+
 if ! command -v sudo >/dev/null 2>&1; then
     echo "Error: sudo is not installed. As root run: apt install sudo && usermod -aG sudo $USER" >&2
     exit 1
@@ -13,7 +30,7 @@ sudo apt-get install -y \
     sway swaybg swayidle swaylock xwayland waybar fuzzel foot wl-clipboard  \
     xdg-desktop-portal-wlr grim slurp playerctl brightnessctl              \
     gettext-base autoconf automake pkg-config                              \
-    htop unzip neovim build-essential git curl wget ranger                 \
+    htop unzip neovim build-essential git curl wget rsync ranger           \
     alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
     firefox-esr flatpak                                                    \
     fontconfig ttf-bitstream-vera fonts-font-awesome fonts-powerline       \
@@ -24,6 +41,35 @@ sudo apt-get install -y \
 # Networking is left to Debian's NetworkManager. iwd, dhcpcd and
 # systemd-resolved (used on Arch) conflict with it: installing
 # systemd-resolved replaces /etc/resolv.conf and breaks DNS mid-script.
+
+echo "Installing firmware..."
+# Audio/DSP firmware for newer Intel laptops (SOF, Cirrus codecs and
+# amplifiers). Only loaded on hardware that needs it, harmless elsewhere.
+# These live in Debian's non-free-firmware section.
+if ! sudo apt-get install -y firmware-sof-signed firmware-cirrus firmware-misc-nonfree; then
+    echo "Warning: couldn't install firmware. Make sure 'non-free-firmware' is" >&2
+    echo "enabled in your apt sources, then re-run this script." >&2
+fi
+
+if [ "$BACKPORTS_KERNEL" -eq 1 ]; then
+    echo "Installing kernel and audio firmware from backports..."
+    codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+    backports_list="/etc/apt/sources.list.d/backports.list"
+    if ! grep -rqs "${codename}-backports" /etc/apt/sources.list /etc/apt/sources.list.d/; then
+        echo "deb http://deb.debian.org/debian ${codename}-backports main non-free-firmware" \
+            | sudo tee "$backports_list" >/dev/null
+        sudo apt-get update
+    fi
+    # The out-of-tree OpenVPN DCO module doesn't build on newer kernels (the
+    # feature is in the kernel itself now) and would abort the kernel install.
+    if dpkg -s openvpn-dco-dkms >/dev/null 2>&1; then
+        sudo apt-get purge -y openvpn-dco-dkms
+    fi
+    sudo apt-get install -y -t "${codename}-backports" \
+        linux-image-amd64 linux-headers-amd64 \
+        firmware-sof-signed firmware-cirrus firmware-misc-nonfree alsa-ucm-conf
+    echo "Reboot afterwards to use the new kernel."
+fi
 
 echo "Installing Spotify and Telegram from Flathub..."
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

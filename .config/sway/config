@@ -239,7 +239,8 @@ bar {
 for_window [class="Steam"] floating enable
 for_window [class="Event Tester"] floating enable
 for_window [window_role="pop-up"] floating enable
-for_window [app_id="pavucontrol"] floating enable
+# pavucontrol 6+ reports app_id org.pulseaudio.pavucontrol, older ones pavucontrol
+for_window [app_id="^(org.pulseaudio.)?pavucontrol$"] floating enable
 
 ### Media keys ##############################################################
 
