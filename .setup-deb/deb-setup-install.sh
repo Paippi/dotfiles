@@ -38,6 +38,18 @@ unzip -oq "$tmp_zip" -d "$font_dir"
 rm -f "$tmp_zip"
 fc-cache -f
 
+echo "Setup i3blocks..."
+i3blocks_dir="$HOME/.config/i3blocks"
+if [ -d "$i3blocks_dir/.git" ]; then
+    echo "i3blocks-contrib already cloned, updating."
+    git -C "$i3blocks_dir" pull --ff-only || echo "Warning: couldn't update i3blocks-contrib." >&2
+elif [ -e "$i3blocks_dir" ]; then
+    echo "Warning: $i3blocks_dir exists but isn't a git clone, skipping clone." >&2
+else
+    git clone https://github.com/vivien/i3blocks-contrib "$i3blocks_dir"
+fi
+envsubst '${HOME}' < "$HOME/.config_templates/i3blocks_config" > "$i3blocks_dir/config"
+
 echo "Installing oh-my-zsh..."
 if [ -d "$HOME/.oh-my-zsh" ]; then
     echo "oh-my-zsh already installed, skipping."
