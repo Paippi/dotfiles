@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Debian setup: sway desktop, fonts, shell and editor tooling.
 set -euo pipefail
- 
+
 if ! command -v sudo >/dev/null 2>&1; then
     echo "Error: sudo is not installed. As root run: apt install sudo && usermod -aG sudo $USER" >&2
     exit 1
 fi
- 
+
 echo "Installing packages..."
 sudo apt-get update
 sudo apt-get install -y \
@@ -23,11 +23,11 @@ sudo apt-get install -y \
 # Networking is left to Debian's NetworkManager. iwd, dhcpcd and
 # systemd-resolved (used on Arch) conflict with it: installing
 # systemd-resolved replaces /etc/resolv.conf and breaks DNS mid-script.
- 
+
 echo "Installing Spotify and Telegram from Flathub..."
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 sudo flatpak install -y --noninteractive flathub com.spotify.Client org.telegram.desktop
- 
+
 echo "Installing SourceCodePro Nerd Font..."
 font_dir="$HOME/.local/share/fonts/SourceCodePro-Nerd"
 mkdir -p "$font_dir"
@@ -37,17 +37,40 @@ curl -fsSL -o "$tmp_zip" \
 unzip -oq "$tmp_zip" -d "$font_dir"
 rm -f "$tmp_zip"
 fc-cache -f
- 
+
 echo "Installing oh-my-zsh..."
 if [ -d "$HOME/.oh-my-zsh" ]; then
     echo "oh-my-zsh already installed, skipping."
 else
     # KEEP_ZSHRC keeps the .zshrc from your dotfiles; RUNZSH=no stops the
     # installer from opening a zsh shell and pausing this script.
-    RUNZSH=no KEEP_ZSHRC=yes \
+    # CHSH=no: the shell is changed below, which also handles LDAP users.
+    RUNZSH=no KEEP_ZSHRC=yes CHSH=no \
         sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 fi
- 
+
+echo "Setting zsh as the login shell..."
+zsh_path="$(command -v zsh)"
+user="$(id -un)"
+current_shell="$(getent passwd "$user" | cut -d: -f7)"
+if [ "$current_shell" = "$zsh_path" ] || [ "$current_shell" = "/bin/zsh" ]; then
+    echo "Login shell is already zsh."
+elif grep -q "^$user:" /etc/passwd; then
+    # Local account: chsh edits /etc/passwd directly.
+    sudo chsh -s "$zsh_path" "$user"
+elif systemctl is-active --quiet sssd; then
+    # LDAP account through SSSD: chsh can't change it, but SSSD can
+    # override the shell on this machine only, without touching LDAP.
+    sudo apt-get install -y sssd-tools
+    sudo sss_override user-add "$user" -s "$zsh_path"
+    sudo systemctl restart sssd
+    echo "Shell overridden locally through SSSD. Log out and back in to use zsh."
+else
+    echo "Warning: $user is not a local account and SSSD isn't running, so the" >&2
+    echo "login shell can't be changed here. Ask your LDAP admin to set" >&2
+    echo "loginShell to $zsh_path, or set shell=zsh in ~/.config/foot/foot.ini." >&2
+fi
+
 echo "Installing vim plugin manager Vundle..."
 if [ -d "$HOME/.vim/bundle/Vundle.vim" ]; then
     echo "Vundle already installed, skipping."
@@ -55,19 +78,18 @@ else
     mkdir -p "$HOME/.vim/bundle"
     git clone https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim"
 fi
- 
+
 echo "Installing rust..."
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
- 
+
 echo "Installing vim dependencies..."
 # On Debian, the neovim package provides the `vim` command.
 vim -c ':PluginInstall' -c 'qa!'
 (cd "$HOME/.vim/bundle/command-t/lua/wincent/commandt/lib" && make)
 (cd "$HOME/.vim/bundle/coc.nvim" && npm ci)
- 
+
 echo "Installing CoC Addons..."
 echo "You might need to install these manually if vim exits before waiting for the downloads to finish..."
 vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!'
- 
+
 echo "Done. Log out and back in, then start sway from a TTY with: sway"
- 
