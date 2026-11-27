@@ -1,99 +1,167 @@
 #!/usr/bin/env bash
-set -ex
+# Arch setup: sway desktop, fonts, shell and editor tooling.
+# Kept in step with debian-setup-install.sh so both machines end up the same.
+set -euo pipefail
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Error: run this as your normal user, not root (it uses sudo where needed)." >&2
+    exit 1
+fi
+
 sudo systemctl enable --now dhcpcd
+
 echo "Temporarily disabling IPv6, because some mirrors don't work 100% of the time when IPv6 is enabled..."
-sudo systctl -w net.ipv6.conf.all.disable_ipv6=1
+sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
+# Re-enable IPv6 when the script ends, even if a step fails.
+trap 'sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 >/dev/null' EXIT
 
 echo "Enable mirrors"
-sudo chown root:root $HOME/.system-config/pacman.conf
-sudo chmod 0644 $HOME/.system-config/pacman.conf
-sudo ln -s $HOME/.system-config/pacman.conf /etc/pacman.conf
+sudo chown root:root "$HOME/.system-config/pacman.conf"
+sudo chmod 0644 "$HOME/.system-config/pacman.conf"
+sudo ln -sf "$HOME/.system-config/pacman.conf" /etc/pacman.conf
 
 echo "Disable pc speaker + beep"
-sudo chown root:root $HOME/.system-config/no-beep.conf
-sudo chmod 0644 $HOME/.system-config/no-beep.conf
+sudo chown root:root "$HOME/.system-config/no-beep.conf"
+sudo chmod 0644 "$HOME/.system-config/no-beep.conf"
+sudo ln -sf "$HOME/.system-config/no-beep.conf" /etc/modprobe.d/no-beep.conf
 
 echo "Downloading basic programs..."
-sudo pacman --noconfirm -Syu xorg xorg-xinit rofi i3 htop unzip neovim picom   \
-    base base-devel feh alsa-utils pavucontrol rxvt-unicode python             \
-    python-pipenv git curl pulseaudio wget xclip firefox spotify-launcher      \
-    ranger pyenv ttf-bitstream-vera ttf-font-awesome urxvt-perls ctags nodejs  \
-    npm telegram-desktop powerline powerline-fonts sysstat iw acpi xcape       \
-    ttf-sourcecodepro-nerd iwd dhcpcd openssh systemd-resolvconf imagemagick   \
-    python-pynvim python-jedi zsh util-linux linux-headers dkms
+# PipeWire replaces PulseAudio. pacman --noconfirm refuses to swap conflicting
+# packages, so remove PulseAudio first on machines that still have it.
+if pacman -Q pulseaudio >/dev/null 2>&1; then
+    sudo pacman --noconfirm -Rdd pulseaudio $(pacman -Qq pulseaudio-alsa pulseaudio-bluetooth 2>/dev/null || true)
+fi
+sudo pacman --noconfirm --needed -Syu \
+    sway swaybg swayidle swaylock xorg-xwayland waybar fuzzel foot wl-clipboard \
+    xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl gettext   \
+    base base-devel htop unzip neovim git curl wget rsync ranger                 \
+    alsa-utils pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol     \
+    sof-firmware alsa-ucm-conf linux-firmware                                    \
+    firefox flatpak                                                              \
+    ttf-bitstream-vera ttf-font-awesome ttf-sourcecodepro-nerd inter-font        \
+    powerline powerline-fonts                                                    \
+    python pyenv openssl zlib xz tk                                              \
+    ctags nodejs npm sysstat iw acpi iwd dhcpcd openssh systemd-resolvconf       \
+    imagemagick zsh util-linux linux-headers dkms
 
 # Basic networking setup. Systemd-networkd is required for systemd-resolved, which will
 # manage dns settings... This isn't absolutely required, but services like VPN might not
-# work without it.
-systemctl enable --now systemd-networkd
-systemctl enable --now systemd-resolved
+# work without it. iwd handles Wi-Fi.
+sudo systemctl enable --now systemd-networkd
+sudo systemctl enable --now systemd-resolved
+sudo systemctl enable --now iwd
 
 # Enable periodic TRIM for SSDs for performance improvements.
-systemctl enable --now fstrim.timer
+sudo systemctl enable --now fstrim.timer
 
 echo "Setting up yay"
 # Install 3rdparty libraries here that cannot be installed using package manager.
-mkdir $HOME/3rdparty
-pushd $HOME/3rdparty
+if command -v yay >/dev/null 2>&1; then
+    echo "yay already installed, skipping."
+else
+    mkdir -p "$HOME/3rdparty"
+    rm -rf "$HOME/3rdparty/yay"
+    git clone https://aur.archlinux.org/yay.git "$HOME/3rdparty/yay"
+    (cd "$HOME/3rdparty/yay" && makepkg -si --noconfirm)
+fi
 
-git clone https://aur.archlinux.org/yay.git
-pushd yay
-makepkg -si
-popd
+echo "Installing Spotify and Telegram from Flathub..."
+# Same as on Debian, so the sway config's `flatpak run ...` lines work on both.
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak install -y --noninteractive flathub com.spotify.Client org.telegram.desktop
 
-popd
-
-echo "Downloading packages using yay..."
-
-yay -S urxvt-resize-font-git
-yay -S ttf-yosemite-san-francisco-font-git
-yay -S discord
+echo "Setup i3blocks..."
+i3blocks_dir="$HOME/.config/i3blocks"
+if [ -d "$i3blocks_dir/.git" ]; then
+    echo "i3blocks-contrib already cloned, updating."
+    git -C "$i3blocks_dir" pull --ff-only || echo "Warning: couldn't update i3blocks-contrib." >&2
+elif [ -e "$i3blocks_dir" ]; then
+    echo "Warning: $i3blocks_dir exists but isn't a git clone, skipping clone." >&2
+else
+    git clone https://github.com/vivien/i3blocks-contrib "$i3blocks_dir"
+fi
+envsubst '${HOME}' < "$HOME/.config_templates/i3blocks_config" > "$i3blocks_dir/config"
 
 echo "Install oh-my-zsh..."
-# Install oh-my-zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-mv $HOME/.zshrc.pre-oh-my-zsh $HOME/.zshrc
+if [ -d "$HOME/.oh-my-zsh" ]; then
+    echo "oh-my-zsh already installed, skipping."
+else
+    # KEEP_ZSHRC keeps the .zshrc from your dotfiles; RUNZSH=no stops the
+    # installer from opening a zsh shell and pausing this script.
+    # CHSH=no: the shell is changed below.
+    RUNZSH=no KEEP_ZSHRC=yes CHSH=no \
+        sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+fi
+
+echo "Setting zsh as the login shell..."
+zsh_path="$(command -v zsh)"
+user="$(id -un)"
+current_shell="$(getent passwd "$user" | cut -d: -f7)"
+if [ "$current_shell" = "$zsh_path" ] || [ "$current_shell" = "/bin/zsh" ]; then
+    echo "Login shell is already zsh."
+elif grep -q "^$user:" /etc/passwd; then
+    sudo chsh -s "$zsh_path" "$user"
+else
+    echo "Warning: $user is not a local account, so the login shell can't be" >&2
+    echo "changed here. Set shell=zsh in ~/.config/foot/foot.ini instead." >&2
+fi
 
 echo "Installing vim plugin manager Vundle..."
-mkdir --parent $HOME/.vim/bundle
-git clone https://github.com/VundleVim/Vundle.vim.git $HOME/.vim/bundle/Vundle.vim
+if [ -d "$HOME/.vim/bundle/Vundle.vim" ]; then
+    echo "Vundle already installed, skipping."
+else
+    mkdir -p "$HOME/.vim/bundle"
+    git clone https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim"
+fi
+
+echo "Installing pipenv..."
+# pipenv's recommended method: its own venv in ~/.pipenv-venv.
+# pyenv comes from pacman above; pipenv uses it to build Python versions.
+if [ ! -x "$HOME/.pipenv-venv/bin/pip" ]; then
+    python3 -m venv "$HOME/.pipenv-venv"
+fi
+"$HOME/.pipenv-venv/bin/pip" install --upgrade pipenv
+if ! grep -qs '.pipenv-venv' "$HOME/.zshrc"; then
+    echo "Note: add these lines to your .zshrc (dotfiles) to use pipenv:" >&2
+    echo '  export PIPENV_IGNORE_VIRTUALENVS=1' >&2
+    echo '  export PATH="$HOME/.pipenv-venv/bin:$PATH"' >&2
+fi
 
 echo "Installing rust..."
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 
 echo "Creating swap file, this is not necessary if using swap partition"
-sudo mkswap -U clear --size 4G --file /swapfile
-sudo swapon /swapfile
-sudo bash -c "echo '/swapfile none swap defaults 0 0' >> /etc/fstab"
+if [ -e /swapfile ]; then
+    echo "/swapfile already exists, skipping."
+else
+    sudo mkswap -U clear --size 4G --file /swapfile
+    sudo swapon /swapfile
+fi
+if ! grep -q '^/swapfile ' /etc/fstab; then
+    echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab >/dev/null
+fi
 
 echo "Setup automatic time sync..."
-sudo systemctl enable systemd-timesyncd.service
-sudo systemctl start systemd-timesyncd.service
+sudo systemctl enable --now systemd-timesyncd.service
 
 echo "Configuring locales..."
-sudo localectl set-x11-keymap fi
+# locale-gen only builds the locales uncommented in /etc/locale.gen.
+sudo sed -i 's/^#\s*\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+sudo locale-gen
 sudo localectl set-locale LANG=en_US.UTF-8
 sudo localectl set-keymap fi
-sudo locale-gen
+# The sway layout is set in ~/.config/sway/config; this covers X11 apps' defaults.
+sudo localectl set-x11-keymap fi
 
 echo "Installing vim dependencies..."
-vim -c ':PluginInstall' -c 'qa!'
-pushd $HOME/.vim/bundle/command-t/lua/wincent/commandt/lib
-make
-pushd $HOME/.vim/bundle/coc.nvim
-npm ci
-popd
-popd
+vim +PluginInstall +qall || echo "Warning: vim reported errors during PluginInstall, continuing." >&2
+(cd "$HOME/.vim/bundle/command-t/lua/wincent/commandt/lib" && make)
+(cd "$HOME/.vim/bundle/coc.nvim" && npm ci)
+
 echo "Installing CoC Addons..."
 echo "You might need to install these manually if vim exits before waiting for the downloads to finish..."
-vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!'
-
-echo "Setup i3blocks..."
-git clone https://github.com/vivien/i3blocks-contrib $HOME/.config/i3blocks
-envsubst '${HOME}' < $HOME/.config_templates/i3blocks_config > $HOME/.config/i3blocks/config
-
-echo "Setup rofi..."
-envsubst '${HOME}' < $HOME/.config_templates/config.rasi > $HOME/.config/rofi/config.rasi
+vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!' \
+    || echo "Warning: CocInstall reported errors, run it again inside vim." >&2
 
 # TODO: automate
 echo "From Firefox set tab auto close off"
@@ -105,5 +173,4 @@ echo "Depending on your CPU either install amd-ucode or intel-ucode"
 echo "If using windows dualboot you might want to set RTC to use local time."
 echo "$ timedatectl set-local-rtc 1"
 
-echo "Re-enable ipv6"
-sudo systctl -w net.ipv6.conf.all.disable_ipv6=0
+echo "Done. Re-enabling IPv6."
