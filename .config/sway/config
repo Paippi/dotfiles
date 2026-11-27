@@ -204,9 +204,9 @@ set $text-color          #f3f4f5
 set $inactive-text-color #676E7D
 set $urgent-bg-color     #E53935
 
-# Border around the focused window: PaperColor cyan, same as the foot cursor
-# and the fuzzel border. Other windows keep the dark border.
-set $focus-color         #25c3dc
+# Border around the focused window: PaperColor green (#558b2e, the same green
+# as in the foot palette). Other windows keep the dark border.
+set $focus-color         #558b2e
 
 # window colors
 # child_border is the border actually drawn around the window (border pixel 3).
@@ -262,6 +262,10 @@ bindsym XF86MonBrightnessDown exec brightnessctl set -- -10%
 # screenshot of a selected area to the clipboard (was import | xclip)
 bindsym --release $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy -t image/png
 
+# screen recording toggle: select an area or click a monitor, press again to stop
+# (saved in ~/videos)
+bindsym $mod+Shift+r exec ~/.config/sway/screen-record.sh
+
 ### Autostart ###############################################################
 
 exec flatpak run com.spotify.Client
@@ -270,6 +274,9 @@ exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] || exec flatpak run org.tel
 
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+
+# Notifications (e.g. "Recording started"), top right of the screen
+exec mako
 
 # Dark theme for apps, set on every login so any machine using this config
 # gets it. color-scheme is the "prefer dark" hint read by websites and newer

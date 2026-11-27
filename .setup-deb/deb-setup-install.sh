@@ -37,6 +37,7 @@ sudo apt-get install -y \
     xdg-desktop-portal-wlr grim slurp playerctl brightnessctl              \
     gettext-base autoconf automake pkg-config libgtk-3-bin                 \
     libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend       \
+    wf-recorder mako-notifier libnotify-bin                                \
     htop unzip neovim build-essential git curl wget rsync ranger           \
     alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
     firefox-esr flatpak                                                    \
@@ -261,7 +262,8 @@ WORKAPPS
 
 # Connect the VPN at login. The NetworkManager dispatcher script only runs
 # when a network comes up, which has usually happened before you log in.
-exec nmcli connection up "$vpn_name"
+# Retries for up to a minute in case Wi-Fi is still connecting at login.
+exec sh -c 'for i in \$(seq 30); do nmcli connection up "$vpn_name" >/dev/null 2>&1 && exit 0; sleep 2; done' 
 WORKVPN
         fi
         echo "Wrote $out"

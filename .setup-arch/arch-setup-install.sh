@@ -35,6 +35,7 @@ sudo pacman --noconfirm --needed -Syu \
     sway swaybg swayidle swaylock xorg-xwayland waybar fuzzel foot wl-clipboard \
     xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl gettext   \
     gsettings-desktop-schemas dconf                                              \
+    wf-recorder mako libnotify                                                   \
     base base-devel htop unzip neovim git curl wget rsync ranger                 \
     alsa-utils pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol     \
     sof-firmware alsa-ucm-conf linux-firmware                                    \
