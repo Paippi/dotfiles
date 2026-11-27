@@ -220,6 +220,10 @@ find_webapp() {
 }
 
 setup_work_apps() {
+    local vpn_script="$HOME/.system-config/90-work-vpn"
+    local vpn_name=""
+    [ -f "$vpn_script" ] && vpn_name="$(sed -n 's/^VPN="\(.*\)".*/\1/p' "$vpn_script")"
+
     echo "Generating sway config for the work web apps..."
     local teams outlook zulip out
     teams="$(find_webapp 'teams\.microsoft\.com')"
@@ -252,11 +256,18 @@ for_window [app_id="\$zulip_desktop"]   move container to workspace \$ws4
 # Outlook on the left half, Teams top right, Zulip bottom right.
 exec ~/.config/sway/work-apps.sh \$outlook_desktop \$teams_desktop \$zulip_desktop
 WORKAPPS
+        if [ -n "$vpn_name" ]; then
+            cat >> "$out" <<WORKVPN
+
+# Connect the VPN at login. The NetworkManager dispatcher script only runs
+# when a network comes up, which has usually happened before you log in.
+exec nmcli connection up "$vpn_name"
+WORKVPN
+        fi
         echo "Wrote $out"
     fi
 
     echo "Installing VPN auto-connect script..."
-    local vpn_script="$HOME/.system-config/90-work-vpn"
     if [ ! -f "$vpn_script" ]; then
         echo "Warning: $vpn_script not found, skipping VPN auto-connect." >&2
     elif [ ! -d /etc/NetworkManager/dispatcher.d ]; then
@@ -267,12 +278,31 @@ WORKAPPS
 
         # The VPN can only connect unattended if its username and password are
         # saved in NetworkManager. Check, and explain how if they aren't.
-        local vpn_name vpn_data vpn_secrets
-        vpn_name="$(sed -n 's/^VPN="\(.*\)".*/\1/p' "$vpn_script")"
+        local vpn_data vpn_secrets
         if ! nmcli -t -f NAME connection show | grep -qxF "$vpn_name"; then
             echo "Warning: NetworkManager has no VPN connection named \"$vpn_name\"." >&2
             echo "  Import or create it first, and check the VPN= line in $vpn_script." >&2
         else
+            # Only this user may use the connection (and its saved password).
+            sudo nmcli connection modify "$vpn_name" connection.permissions "user:$(id -un)"
+            echo "VPN \"$vpn_name\" restricted to user $(id -un)."
+
+            # A shared copy for everyone else (e.g. IT): visible to all users,
+            # nothing saved, asks for username and password on each connect.
+            local shared_name="$vpn_name (shared)"
+            if nmcli -t -f NAME connection show | grep -qxF "$shared_name" \
+                || sudo nmcli -t -f NAME connection show | grep -qxF "$shared_name"; then
+                echo "Shared VPN profile \"$shared_name\" already exists."
+            else
+                sudo nmcli connection clone "$vpn_name" "$shared_name" >/dev/null
+                sudo nmcli connection modify "$shared_name" \
+                    connection.permissions "" \
+                    +vpn.data password-flags=2 \
+                    vpn.secrets ""
+                # Separate step: fails harmlessly if no username was saved.
+                sudo nmcli connection modify "$shared_name" -vpn.data username 2>/dev/null || true
+                echo "Created shared VPN profile \"$shared_name\" (asks for credentials)."
+            fi
             vpn_data="$(sudo nmcli -g vpn.data connection show "$vpn_name")"
             vpn_secrets="$(sudo nmcli -s -g vpn.secrets connection show "$vpn_name")"
             if ! printf '%s' "$vpn_data" | grep -q 'username = [^,]' \

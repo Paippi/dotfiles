@@ -23,8 +23,9 @@ esac
 # The owner is read from the connection's permissions ("user:NAME", set by
 # debian-setup-install.sh --work-apps), so no username is stored in this file.
 # No owner set means no auto-connect.
+# nmcli -g escapes colons ("user\:NAME"), so drop backslashes before parsing.
 VPN_USER="$(nmcli -g connection.permissions connection show "$VPN" 2>/dev/null \
-    | sed -n 's/^user:\([^,:]*\).*/\1/p')"
+    | tr -d '\\' | sed -n 's/^user:\([^,:]*\).*/\1/p')"
 [ -n "$VPN_USER" ] || exit 0
 case "$(loginctl show-user "$VPN_USER" -p State --value 2>/dev/null)" in
     active|online) ;;
