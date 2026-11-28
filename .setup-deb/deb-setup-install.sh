@@ -38,6 +38,7 @@ sudo apt-get install -y \
     gettext-base autoconf automake pkg-config libgtk-3-bin                 \
     libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend       \
     wf-recorder mako-notifier libnotify-bin                                \
+    swayimg xdg-utils                                                      \
     htop unzip neovim build-essential git curl wget rsync ranger           \
     alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
     firefox-esr flatpak                                                    \
@@ -49,6 +50,9 @@ sudo apt-get install -y \
 # Networking is left to Debian's NetworkManager. iwd, dhcpcd and
 # systemd-resolved (used on Arch) conflict with it: installing
 # systemd-resolved replaces /etc/resolv.conf and breaks DNS mid-script.
+
+echo "Setting swayimg as the default image viewer..."
+xdg-mime default swayimg.desktop image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff
 
 echo "Installing firmware..."
 # Audio/DSP firmware for newer Intel laptops (SOF, Cirrus codecs and
@@ -214,9 +218,10 @@ vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml
 # --- Work machine extras (--work-apps) -------------------------------------
 
 # Find a Firefox web app's .desktop name (= its sway app_id) by a pattern
-# matching its URL in the Exec line. Prints nothing if there's no match.
+# matching its URL (Exec line) or its name (Name line), case-insensitively.
+# Prints nothing if there's no match.
 find_webapp() {
-    grep -l -E "^Exec=.*$1" "$HOME"/.local/share/applications/firefox.webapp-*.desktop 2>/dev/null \
+    grep -l -i -E "^(Exec|Name)=.*$1" "$HOME"/.local/share/applications/firefox.webapp-*.desktop 2>/dev/null \
         | head -n 1 | xargs -r basename | sed 's/\.desktop$//'
 }
 
@@ -226,10 +231,11 @@ setup_work_apps() {
     [ -f "$vpn_script" ] && vpn_name="$(sed -n 's/^VPN="\(.*\)".*/\1/p' "$vpn_script")"
 
     echo "Generating sway config for the work web apps..."
-    local teams outlook zulip out
+    local teams outlook zulip kellokortti out
     teams="$(find_webapp 'teams\.microsoft\.com')"
     outlook="$(find_webapp 'outlook\.(cloud\.microsoft|office\.com|office365\.com|live\.com)')"
     zulip="$(find_webapp 'zulip')"
+    kellokortti="$(find_webapp 'kellokortti')"   # optional, goes to workspace 2
 
     if [ -z "$teams" ] || [ -z "$outlook" ] || [ -z "$zulip" ]; then
         echo "Warning: couldn't find all three Firefox web apps, skipping the sway config." >&2
@@ -257,6 +263,17 @@ for_window [app_id="\$zulip_desktop"]   move container to workspace \$ws4
 # Outlook on the left half, Teams top right, Zulip bottom right.
 exec ~/.config/sway/work-apps.sh \$outlook_desktop \$teams_desktop \$zulip_desktop
 WORKAPPS
+        if [ -n "$kellokortti" ]; then
+            cat >> "$out" <<WORKKELLO
+
+# Kellokortti (time tracking) on workspace 2.
+set \$kellokortti_desktop $kellokortti
+for_window [app_id="\$kellokortti_desktop"] move container to workspace \$ws2
+exec gtk-launch \$kellokortti_desktop
+WORKKELLO
+        else
+            echo "Note: no Kellokortti web app found, leaving it out." >&2
+        fi
         if [ -n "$vpn_name" ]; then
             cat >> "$out" <<WORKVPN
 

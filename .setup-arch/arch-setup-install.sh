@@ -36,6 +36,7 @@ sudo pacman --noconfirm --needed -Syu \
     xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl gettext   \
     gsettings-desktop-schemas dconf                                              \
     wf-recorder mako libnotify                                                   \
+    swayimg xdg-utils                                                            \
     base base-devel htop unzip neovim git curl wget rsync ranger                 \
     alsa-utils pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol     \
     sof-firmware alsa-ucm-conf linux-firmware                                    \
@@ -45,6 +46,9 @@ sudo pacman --noconfirm --needed -Syu \
     python pyenv openssl zlib xz tk                                              \
     ctags nodejs npm sysstat iw acpi iwd dhcpcd openssh systemd-resolvconf       \
     imagemagick zsh util-linux linux-headers dkms
+
+echo "Setting swayimg as the default image viewer..."
+xdg-mime default swayimg.desktop image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff
 
 # Basic networking setup. Systemd-networkd is required for systemd-resolved, which will
 # manage dns settings... This isn't absolutely required, but services like VPN might not
