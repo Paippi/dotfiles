@@ -37,7 +37,7 @@ sudo apt-get install -y \
     xdg-desktop-portal-wlr grim slurp playerctl brightnessctl              \
     gettext-base autoconf automake pkg-config libgtk-3-bin                 \
     libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend       \
-    wf-recorder mako-notifier libnotify-bin                                \
+    wf-recorder ffmpeg mako-notifier libnotify-bin                         \
     swayimg xdg-utils                                                      \
     htop unzip neovim build-essential git curl wget rsync ranger           \
     alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
