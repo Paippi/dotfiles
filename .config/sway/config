@@ -22,9 +22,12 @@ input type:keyboard {
     xkb_layout fi
 }
 
-# Wallpaper (replaces feh --bg-scale). Run through swaybg rather than
-# `output * bg` so a machine without the image doesn't get a config error.
-exec swaybg -i $HOME/pictures/current.jpg -m stretch
+# Wallpaper. Run through swaybg rather than `output * bg` so a machine without
+# the image doesn't get a config error. Uses ~/pictures/wallpaper-local.jpg if
+# it exists (kept out of git, e.g. for images that can't be shared), otherwise
+# the repo's ~/pictures/current.jpg. exec_always + pkill: a reload
+# ($mod+Shift+c) restarts it, which also restores it after readme-demo.sh.
+exec_always sh -c 'pkill -x swaybg; img=~/pictures/wallpaper-local.jpg; [ -f "$img" ] || img=~/pictures/current.jpg; exec swaybg -i "$img" -m fill'
 
 
 # use Mouse+$mod to drag floating windows to their wanted position

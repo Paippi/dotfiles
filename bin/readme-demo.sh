@@ -6,8 +6,9 @@
 #                                                -> ~/pictures/readme/demo.gif
 #
 # Personal details are kept out of the pictures: the bar shows made-up values
-# while the script runs, and the terminals show a "demo" prompt instead of
-# your username. Everything is put back afterwards (sway reload).
+# while the script runs, the terminals show a "demo" prompt instead of your
+# username, and the wallpaper is replaced by a plain background. Everything is
+# put back afterwards (sway reload).
 #
 # Needs: grim, wf-recorder and ffmpeg (for --record).
 # Location: ~/bin/readme-demo.sh
@@ -53,10 +54,17 @@ cleanup() {
     pkill -x fuzzel 2>/dev/null || true
     pkill -INT -x wf-recorder 2>/dev/null || true
     rm -r -- "$DEMO"
-    # Reload restores the real bar; then go back where we were.
+    # Reload restores the real bar and, with the exec_always wallpaper line
+    # in the sway config, the real wallpaper; then go back where we were.
+    [ -n "${plain_bg_pid:-}" ] && kill "$plain_bg_pid" 2>/dev/null || true
     swaymsg reload >/dev/null
-    sleep 0.5
+    sleep 1
     swaymsg workspace "$original_ws" >/dev/null
+    if ! pgrep -x swaybg >/dev/null; then
+        echo "Note: the wallpaper didn't come back by itself. Your sway config" >&2
+        echo "probably still starts swaybg with 'exec' instead of 'exec_always'." >&2
+        echo "Log out and back in, or start it again by hand." >&2
+    fi
 }
 trap cleanup EXIT
 
@@ -144,6 +152,12 @@ sleep 600
 SH
 
 # --- Staging -----------------------------------------------------------------
+
+# Plain background while capturing, so the wallpaper (which may not be yours
+# to publish) never shows up in the pictures.
+pkill -x swaybg 2>/dev/null || true
+swaybg -c '#1c1c1c' >/dev/null 2>&1 &
+plain_bg_pid=$!
 
 swaymsg workspace "$WS" >/dev/null
 
