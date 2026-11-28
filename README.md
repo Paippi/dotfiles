@@ -3,6 +3,8 @@
 Sway desktop setup for Arch and Debian: sway, foot, fuzzel, i3blocks, Neovim
 and zsh, with PaperColor colours. The same dotfiles are used on both systems.
 
+![Desktop: foot and Neovim side by side with the fuzzel launcher open](pictures/readme/screenshot.png)
+
 ## 1. Set up the dotfiles
 
 Do this first on either system:
@@ -73,6 +75,8 @@ screen, or set `user-session=sway` under `[Seat:*]` in `/etc/lightdm/lightdm.con
 Re-run with `--work-apps` after recreating a web app, since the IDs change.
 
 ## Sway keybindings
+
+![Demo: opening windows, the launcher and switching layouts](pictures/readme/demo.gif)
 
 Mostly i3's defaults. The additions and changes:
 
