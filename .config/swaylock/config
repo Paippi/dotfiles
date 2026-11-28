@@ -1,0 +1,47 @@
+# swaylock: PaperColor (dark) colours, matching foot, fuzzel and sway.
+# Location: ~/.config/swaylock/config
+# Used by $mod+Shift+x and the power menu's Lock and Suspend.
+# Colours are RRGGBB or RRGGBBAA (00 = invisible).
+
+color=1c1c1c
+font=Inter
+indicator-radius=90
+indicator-thickness=8
+# Show the ring right away, not only after the first key press.
+indicator-idle-visible
+show-failed-attempts
+
+# Idle / typing
+inside-color=262626
+ring-color=3a3a3a
+key-hl-color=558b2e
+bs-hl-color=d7af5f
+text-color=d0d0d0
+line-color=00000000
+separator-color=00000000
+
+# Checking the password
+inside-ver-color=262626
+ring-ver-color=5fafd7
+text-ver-color=5fafd7
+line-ver-color=00000000
+
+# Wrong password
+inside-wrong-color=262626
+ring-wrong-color=ff5faf
+text-wrong-color=ff5faf
+line-wrong-color=00000000
+
+# Input cleared (Backspace on an empty field / Escape)
+inside-clear-color=262626
+ring-clear-color=d7af5f
+text-clear-color=d7af5f
+line-clear-color=00000000
+
+# Caps Lock on
+caps-lock-key-hl-color=d7875f
+caps-lock-bs-hl-color=d7af5f
+text-caps-lock-color=d7875f
+inside-caps-lock-color=262626
+ring-caps-lock-color=3a3a3a
+line-caps-lock-color=00000000

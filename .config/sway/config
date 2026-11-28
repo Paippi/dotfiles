@@ -177,8 +177,8 @@ bindsym $mod+Shift+c reload
 # power menu: lock, logout, suspend, reboot, power off (replaces the exit prompt)
 bindsym $mod+Shift+e exec ~/.config/sway/power-menu.sh
 
-# lock screen (was i3lock)
-bindsym $mod+Shift+x exec swaylock --color 002b36
+# lock screen (colours in ~/.config/swaylock/config)
+bindsym $mod+Shift+x exec swaylock
 
 ### Resize mode #############################################################
 
