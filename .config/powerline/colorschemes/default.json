@@ -1,0 +1,11 @@
+{
+  "groups": {
+    "user": {
+      "fg": "paperwhite",
+      "bg": "bordergreen",
+      "attrs": [
+        "bold"
+      ]
+    }
+  }
+}

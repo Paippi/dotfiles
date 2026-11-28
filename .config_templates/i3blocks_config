@@ -26,7 +26,15 @@
 # Each block command defaults to the script name to avoid boilerplate.
 # Change $SCRIPT_DIR to the location of your scripts!
 SCRIPT_DIR=$HOME/.config/i3blocks
-command=echo " $($SCRIPT_DIR/$BLOCK_NAME/$BLOCK_NAME)"
+# Runs the block's script, adds a leading space to its text, and swaps the
+# stock colours the contrib scripts print for PaperColor ones:
+#   #FF0000 red     -> #ff5faf  pink-red
+#   #FFAE00 orange  -> #ffaf00  orange
+#   #FFF600 yellow  -> #d7af5f  sand yellow
+#   #A8FF00 lime    -> #afd700  yellow-green
+#   #00FF00 green   -> #558b2e  green
+# Done here rather than in the scripts, so updating i3blocks-contrib keeps it.
+command=$SCRIPT_DIR/$BLOCK_NAME/$BLOCK_NAME | sed -e '1s/^/ /' -e 's/^#FF0000$/#ff5faf/I' -e 's/^#FFAE00$/#ffaf00/I' -e 's/^#FFF600$/#d7af5f/I' -e 's/^#A8FF00$/#afd700/I' -e 's/^#00FF00$/#558b2e/I'
 separator_block_width=15
 markup=none
 
@@ -66,7 +74,7 @@ interval=30
 # The address can be forced to IPv4 or IPv6 with -4 or -6 switches.
 [iface]
 #IFACE=wlan0
-color=#00FF00
+color=#558b2e
 interval=10
 separator=false
 
@@ -89,7 +97,7 @@ interval=10
 # interval=10
 # min_width=CPU 100.00%
 # #separator=false
-# 
+#
 # [load_average]
 # label=LOAD
 # interval=10
