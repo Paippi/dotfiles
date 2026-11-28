@@ -198,11 +198,11 @@ bindsym $mod+r mode "resize"
 
 ### Appearance ##############################################################
 
-set $bg-color            #2f343f
-set $inactive-bg-color   #2f343f
-set $text-color          #f3f4f5
-set $inactive-text-color #676E7D
-set $urgent-bg-color     #E53935
+set $bg-color            #262626
+set $inactive-bg-color   #1c1c1c
+set $text-color          #d0d0d0
+set $inactive-text-color #808080
+set $urgent-bg-color     #af005f
 
 # Border around the focused window: PaperColor green (#558b2e, the same green
 # as in the foot palette). Other windows keep the dark border.
@@ -231,7 +231,7 @@ bar {
     position top
     colors {
         background $bg-color
-        separator #757575
+        separator #585858
         #                  border             background         text
         focused_workspace  $bg-color          $bg-color          $text-color
         inactive_workspace $inactive-bg-color $inactive-bg-color $inactive-text-color

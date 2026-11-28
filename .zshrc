@@ -103,7 +103,7 @@ ranger() {
         exit
     fi
 }
-LS_COLORS=$LS_COLORS:'di=35' ; export LS_COLORS
+eval "$(dircolors -b ~/.dircolors)"
 
 # PYENV
 export PIPENV_IGNORE_VIRTUALENVS=1

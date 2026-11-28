@@ -1,0 +1,94 @@
+# PaperColor-style colours for ls (and zsh completion lists).
+# Location: ~/.dircolors
+# Load it in .zshrc with:  eval "$(dircolors -b ~/.dircolors)"
+#
+# Mostly uses the terminal's 16 colours, so the actual shades come from the
+# PaperColor palette in foot.ini (90-97 are the bright variants):
+#   94 bright blue #77b2f6    96 bright cyan #25c3dc   92 bright green #86bd47
+#   91 bright red  #f15250    95 bright magenta #b963c8 93 bright yellow #f8e63a
+#   33 yellow/orange #f9a825  90 grey #969694
+
+TERM foot*
+TERM xterm*
+TERM screen*
+TERM tmux*
+TERM rxvt*
+TERM linux
+TERM *color*
+
+# File types
+RESET 0
+DIR 01;94
+LINK 96
+MULTIHARDLINK 00
+FIFO 33
+SOCK 95
+DOOR 95
+BLK 01;93
+CHR 01;93
+ORPHAN 01;38;5;205
+MISSING 01;38;5;205
+SETUID 30;43
+SETGID 30;43
+CAPABILITY 00
+STICKY_OTHER_WRITABLE 01;30;42
+OTHER_WRITABLE 01;93
+STICKY 01;94
+EXEC 01;92
+
+# Archives: PaperColor pink #ff5faf (256-colour code 205, fixed whatever
+# the terminal palette is)
+.tar 38;5;205
+.tgz 38;5;205
+.gz 38;5;205
+.bz2 38;5;205
+.xz 38;5;205
+.zst 38;5;205
+.zip 38;5;205
+.7z 38;5;205
+.rar 38;5;205
+.deb 38;5;205
+.rpm 38;5;205
+.jar 38;5;205
+.iso 38;5;205
+
+# Images and video
+.png 95
+.jpg 95
+.jpeg 95
+.gif 95
+.webp 95
+.svg 95
+.bmp 95
+.tiff 95
+.mp4 95
+.mkv 95
+.webm 95
+.mov 95
+.avi 95
+
+# Audio
+.mp3 35
+.flac 35
+.ogg 35
+.opus 35
+.wav 35
+.m4a 35
+
+# Documents: blue #5fafd7, so they stand apart from the orange folders
+.pdf 34
+.md 34
+.txt 34
+.doc 34
+.docx 34
+.odt 34
+.xlsx 34
+.pptx 34
+
+# Leftovers and backups, dimmed
+*~ 90
+.bak 90
+.swp 90
+.tmp 90
+.log 90
+.orig 90
