@@ -1,37 +1,123 @@
-# Arch installation
+# Dotfiles
 
-1. Follow instructions in arch_install_guide.md
-2. Set up the dotfiles:
+Sway desktop setup for Arch and Debian: sway, foot, fuzzel, i3blocks, Neovim
+and zsh, with PaperColor colours. The same dotfiles are used on both systems.
 
-   ```
-   $ bash <(curl -fsSL https://raw.githubusercontent.com/Paippi/dotfiles/refs/heads/main/.setup-arch/setup-dotfiles.sh)
-   ```
+## 1. Set up the dotfiles
 
-   If `$HOME/.dotcfg` already exists, the script asks whether to replace it.
-   To replace it without asking, add `-f` (or `--force`):
-
-   ```
-   $ bash <(curl -fsSL https://raw.githubusercontent.com/Paippi/dotfiles/refs/heads/main/.setup-arch/setup-dotfiles.sh) -f
-   ```
-
-   The old repo is moved to `$HOME/.dotcfg.old.<timestamp>`, and any existing
-   files that would be overwritten are moved to `$HOME/.config-backup`.
-
-   > The script is run with process substitution (`bash <(...)`) rather than
-   > `curl ... | bash` so that it can still read your answers from the
-   > keyboard (the replace prompt and the SSH key passphrase).
-
-3. run `$ bash $HOME/.setup-arch/arch-setup-install.sh`
-
-## Setup Nvidia Drivers (Optional)
+Do this first on either system:
 
 ```
-bash $HOME/.setup-arch/setup-nvidia.sh
+$ bash <(curl -fsSL https://raw.githubusercontent.com/Paippi/dotfiles/refs/heads/main/.setup-arch/setup-dotfiles.sh)
+```
+
+If `$HOME/.dotcfg` already exists, the script asks whether to replace it.
+To replace it without asking, add `-f` (or `--force`):
+
+```
+$ bash <(curl -fsSL https://raw.githubusercontent.com/Paippi/dotfiles/refs/heads/main/.setup-arch/setup-dotfiles.sh) -f
+```
+
+The old repo is moved to `$HOME/.dotcfg.old.<timestamp>`, and any existing
+files that would be overwritten are moved to `$HOME/.config-backup`.
+
+> The script is run with process substitution (`bash <(...)`) rather than
+> `curl ... | bash` so that it can still read your answers from the
+> keyboard (the replace prompt and the SSH key passphrase).
+
+## 2a. Arch
+
+1. Follow the instructions in `.setup-arch/arch-install-guide.md`
+2. Run `$ bash $HOME/.setup-arch/arch-setup-install.sh`
+
+### Nvidia drivers (optional)
+
+```
+$ bash $HOME/.setup-arch/setup-nvidia.sh
+```
+
+## 2b. Debian
+
+Requires `sudo` for your user and the `non-free-firmware` section enabled in
+the apt sources (for audio firmware).
+
+```
+$ $HOME/.setup-deb/deb-setup-install.sh [--backports-kernel] [--work-apps]
+```
+
+- `--backports-kernel` installs the newer kernel and audio firmware from
+  Debian backports. Needed e.g. for ThinkPad P16 Gen 3 speakers and mics.
+- `--work-apps` sets up the work machine extras (see below).
+
+The script is safe to re-run. With LightDM, pick the Sway session at the login
+screen, or set `user-session=sway` under `[Seat:*]` in `/etc/lightdm/lightdm.conf`.
+
+### Work machine (`--work-apps`)
+
+1. Run the script once without the flag.
+2. In Firefox, add Teams, Outlook, Zulip and (optionally) Kellokortti as web
+   apps ("Add to taskbar").
+3. Save the VPN username and password in NetworkManager, so it can connect
+   unattended: in `/etc/NetworkManager/system-connections/<VPN>.nmconnection`
+   add `username=` and `password-flags=0` under `[vpn]`, and `password=` under
+   `[vpn-secrets]`, then `sudo nmcli connection reload`.
+4. Run the script again with `--work-apps`. It:
+   - writes `~/.config/sway/config.d/work-apps`: Outlook, Teams and Zulip on
+     workspace 4 (Outlook left, Teams top right, Zulip bottom right),
+     Kellokortti on workspace 2, and the VPN connecting at login
+   - installs `.system-config/90-work-vpn`, which reconnects the VPN whenever
+     the network comes up, only while its owner is logged in
+   - restricts the VPN connection to you and creates a shared copy,
+     "`<VPN> (shared)`", that asks for credentials (e.g. for IT)
+
+Re-run with `--work-apps` after recreating a web app, since the IDs change.
+
+## Sway keybindings
+
+Mostly i3's defaults. The additions and changes:
+
+| Keys | Action |
+|---|---|
+| `$mod+Return` | terminal (foot) |
+| `$mod+Shift+Return` | ranger |
+| `$mod+d` | launcher (fuzzel) |
+| `$mod+Shift+e` | power menu: lock, logout, suspend, reboot, power off |
+| `$mod+Shift+x` | lock screen |
+| `$mod+Shift+s` | screenshot of an area to the clipboard |
+| `$mod+Shift+r` | start/stop screen recording (saved in `~/videos`) |
+| `$mod+n` | undo an accidental split (`$mod+y` / `$mod+u`) |
+| `$mod+p` | Python calculator scratchpad |
+| `$mod+o` | ping scratchpad |
+
+## Machine-specific settings
+
+Anything in `~/.config/sway/config.d/` is read at the end of the sway config
+and is ignored by git. Use it for monitor layouts, scaling and work-only
+apps, e.g. `~/.config/sway/config.d/outputs`:
+
+```
+output eDP-1 scale 1.25
+```
+
+`swaymsg -t get_outputs` lists the monitor names.
+
+## Colours
+
+The terminal palette in `.config/foot/foot.ini` is PaperColor dark, in the
+theme's own slot order except that slots 9 and 13 are swapped, so bright red
+is pink. The window border, cursor and fuzzel border use `#558b2e`.
+
+`colortest.sh` (in `bin/`) shows the palette, sample `ls` colours and
+red/green/yellow/blue messages. To try a palette without changing the config:
+
+```
+$ foot -c ~/foot-test.ini --hold colortest.sh
 ```
 
 ## Keeping track of configuration changes
 
-`config` is alias for `git` with some configuration changes. Use like git.
+`config` is a `git` wrapper for this repo (the work tree is `$HOME`). Use it
+like git.
 
 ```
 $ config add <my file>
@@ -40,3 +126,6 @@ $ config push origin main
 $ config add -u # Will stage the modified and deleted files
 $ config commit -a # Will commit only the modified and deleted files
 ```
+
+Untracked files are hidden from `config status`, so add new files by their
+full path rather than whole folders like `config add .config`.
