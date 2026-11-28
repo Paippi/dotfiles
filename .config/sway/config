@@ -207,13 +207,16 @@ set $urgent-bg-color     #af005f
 # Border around the focused window: PaperColor green (#558b2e, the same green
 # as in the foot palette). Other windows keep the dark border.
 set $focus-color         #558b2e
+# Thin dividing line around unfocused windows, so they're easy to tell apart.
+# #303030 is subtle; #585858 (PaperColor grey) is more visible.
+set $border-color        #303030
 
 # window colors
 # child_border is the border actually drawn around the window (border pixel 3).
 #                       border              background         text                 indicator  child_border
 client.focused          $focus-color        $bg-color          $text-color          #00ff00    $focus-color
-client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00    $inactive-bg-color
-client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00    $inactive-bg-color
+client.unfocused        $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00    $border-color
+client.focused_inactive $inactive-bg-color  $inactive-bg-color $inactive-text-color #00ff00    $border-color
 client.urgent           $urgent-bg-color    $urgent-bg-color   $text-color          #00ff00    $urgent-bg-color
 
 # 3px borders for every window (the i3 [class="^.*"] rule only matched X11 apps)

@@ -100,13 +100,17 @@ if __name__ == "__main__":
 PY
 
 # A prompt in the powerline style, with "demo" instead of your username.
-cat > "$DEMO/term.sh" <<'SH'
+cat > "$DEMO/prompt.sh" <<'SH'
 prompt() {
     printf '\033[1;38;2;208;208;208;48;2;85;139;46m demo \033[0m'
     printf '\033[38;2;85;139;46;48;2;88;88;88m\356\202\260\033[0m'
     printf '\033[38;2;208;208;208;48;2;88;88;88m ~/dotfiles \033[0m'
     printf '\033[38;2;88;88;88m\356\202\260\033[0m %s\n' "$1"
 }
+SH
+
+cat > "$DEMO/term.sh" <<'SH'
+source "$1/prompt.sh"
 cd "$1/dotfiles"
 eval "$(dircolors -b ~/.dircolors 2>/dev/null || dircolors -b)"
 # -g and -o leave out the owner and group, so your username isn't shown.
@@ -117,6 +121,24 @@ prompt "colortest.sh"
 if command -v colortest.sh >/dev/null; then
     colortest.sh | tail -n +17
 fi
+prompt ""
+sleep 600
+SH
+
+# Third terminal: a made-up git log (fixed text, so nothing personal shows).
+cat > "$DEMO/log.sh" <<'SH'
+source "$1/prompt.sh"
+cd "$1/dotfiles"
+prompt "git log --oneline --graph"
+y=$'\033[33m'; g=$'\033[32m'; c=$'\033[36m'; r=$'\033[0m'
+printf '%s\n' \
+    "* ${y}a538cd9${r} ${c}(HEAD -> main)${r} Reimplement swap-caps-and-esc for wayland" \
+    "* ${y}747b0f4${r} Add missing files to readme" \
+    "* ${y}33f86b5${r} Add picture, video and automate the presentation" \
+    "* ${y}6b38b2f${r} Add exec bit to deb setup" \
+    "* ${y}c7d084d${r} Change image viewer to swayimg" \
+    "* ${y}3087111${r} Remove i3/X11 leftovers"
+echo
 prompt ""
 sleep 600
 SH
@@ -156,13 +178,19 @@ open_terminal() {
     done
 }
 
+# Layout: one terminal on the left, the editor and a second terminal stacked
+# on the right, so the borders between windows are easy to see.
 stage() {
     open_terminal term bash "$DEMO/term.sh" "$DEMO"
     sleep 0.6
-    swaymsg split vertical >/dev/null
     open_terminal editor nvim "$DEMO/example.py"
     sleep 0.6
+    swaymsg '[app_id="readme-demo-editor"] split vertical' >/dev/null
+    open_terminal log bash "$DEMO/log.sh" "$DEMO"
+    sleep 0.8
     swaymsg '[app_id="readme-demo-term"] focus' >/dev/null
+    sleep 0.6
+    swaymsg '[app_id="readme-demo-log"] focus' >/dev/null
     sleep 0.6
     swaymsg '[app_id="readme-demo-editor"] focus' >/dev/null
     sleep 1.5
