@@ -1,0 +1,9 @@
+# xdg-desktop-portal-wlr: screen sharing under sway
+# Location: ~/.config/xdg-desktop-portal-wlr/config
+#
+# When an app asks to share the screen, show a fuzzel menu of what can be
+# shared instead of silently picking the first monitor.
+
+[screencast]
+chooser_type=dmenu
+chooser_cmd=fuzzel --dmenu --prompt "Share: " --lines 10
