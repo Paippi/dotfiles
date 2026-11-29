@@ -7,8 +7,6 @@ color=1c1c1c
 font=Inter
 indicator-radius=90
 indicator-thickness=8
-# Show the ring right away, not only after the first key press.
-indicator-idle-visible
 show-failed-attempts
 
 # Idle / typing
