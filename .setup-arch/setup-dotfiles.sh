@@ -72,6 +72,10 @@ config config status.showUntrackedFiles no
 config config user.name "Samuli Piippo"
 config config user.email "28383147+Paippi@users.noreply.github.com"
 
+# For all repos: a plain `git push` on a new branch creates the branch on the
+# remote and tracks it, no `--set-upstream origin <branch>` needed.
+command git config --global push.autoSetupRemote true
+
 echo "Setting up ssh keys"
 if [ -e "$HOME/.ssh/id_ed25519" ]; then
     echo "SSH key already exists, skipping."
