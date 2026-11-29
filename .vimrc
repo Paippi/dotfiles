@@ -97,8 +97,11 @@ if has("autocmd")
   augroup vimrcEx
   au!
 
-  " For all text files set 'textwidth' to 78 characters.
-  autocmd FileType text setlocal textwidth=78
+  " Plain text, Markdown and files with no filetype: wrap at 79 columns, both
+  " while typing and with gq. Other filetypes keep their own settings (e.g.
+  " rust.vim uses 99; code otherwise has no auto-wrap).
+  autocmd FileType text,markdown setlocal textwidth=79
+  autocmd BufNewFile,BufRead * if &filetype ==# '' | setlocal textwidth=79 | endif
 
   " Start NERDTree. If a file is specified, move the cursor to its window.
   autocmd StdinReadPre * let s:std_in=1
