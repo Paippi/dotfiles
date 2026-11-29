@@ -135,6 +135,9 @@ fi
 
 echo "Installing rust..."
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+# rust-analyzer is the language server coc-rust-analyzer uses; rust-src lets
+# it understand the standard library. rustup isn't on PATH yet in this script.
+"$HOME/.cargo/bin/rustup" component add rust-analyzer rust-src
 
 echo "Creating swap file, this is not necessary if using swap partition"
 if [ -e /swapfile ]; then
