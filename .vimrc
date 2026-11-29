@@ -184,3 +184,28 @@ let g:PaperColor_Theme_Options = {
   \ }
 " silent! so a missing theme (e.g. before :PluginInstall) isn't an error
 silent! colorscheme PaperColor
+
+" Highlight trailing whitespace in PaperColor red. Not on the line being typed
+" in insert mode (the space you just typed isn't trailing yet), and only in
+" normal file buffers (not NERDTree, help or terminal windows).
+function! s:TrailingWhitespace(insert)
+  if &buftype != ''
+    call clearmatches()
+    return
+  endif
+  call clearmatches()
+  if a:insert
+    call matchadd('ExtraWhitespace', '\s\+\%#\@<!$')
+  else
+    call matchadd('ExtraWhitespace', '\s\+$')
+  endif
+endfunction
+
+augroup trailing_whitespace
+  autocmd!
+  " Re-create the colour whenever a colorscheme loads (it clears highlights).
+  autocmd ColorScheme * highlight ExtraWhitespace ctermbg=125 guibg=#af005f
+  autocmd BufWinEnter,WinEnter,InsertLeave * call s:TrailingWhitespace(0)
+  autocmd InsertEnter * call s:TrailingWhitespace(1)
+augroup END
+highlight ExtraWhitespace ctermbg=125 guibg=#af005f
