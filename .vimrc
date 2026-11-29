@@ -170,5 +170,17 @@ if has('nvim')
   set termguicolors
 endif
 set background=dark
+" Active tab in the tab line: the window border green instead of PaperColor's
+" cyan. Must be set before the colorscheme loads.
+let g:PaperColor_Theme_Options = {
+  \ 'theme': {
+  \   'default.dark': {
+  \     'override': {
+  \       'tabline_active_fg': ['#d0d0d0', '252'],
+  \       'tabline_active_bg': ['#558b2e', '64'],
+  \     }
+  \   }
+  \ }
+  \ }
 " silent! so a missing theme (e.g. before :PluginInstall) isn't an error
 silent! colorscheme PaperColor
