@@ -1,0 +1,7 @@
+# mako: notification pop-ups (started by the sway config).
+# Location: ~/.config/mako/config
+# Apply changes with: makoctl reload
+
+# Hide notifications after 3 seconds, unless the program asks for its own
+# time (e.g. screen-record.sh uses 2 and 4 seconds). 0 would mean "never".
+default-timeout=3000
