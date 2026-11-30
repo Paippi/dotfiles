@@ -287,9 +287,9 @@ exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DE
 # Notifications (e.g. "Recording started"), top right of the screen
 exec mako
 
-# Monitor layouts (~/.config/kanshi/config)
-exec kanshi
-exec_always kanshictl reload
+# Monitor layouts (~/.config/kanshi/config): start kanshi, or make it
+# re-read its config on reload ($mod+Shift+c).
+exec_always sh -c 'pkill -HUP -x kanshi || exec kanshi'
 
 # Dark theme for apps, set on every login so any machine using this config
 # gets it. color-scheme is the "prefer dark" hint read by websites and newer
