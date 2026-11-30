@@ -228,8 +228,12 @@ vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml
 # matching its URL (Exec line) or its name (Name line), case-insensitively.
 # Prints nothing if there's no match.
 find_webapp() {
-    grep -l -i -E "^(Exec|Name)=.*$1" "$HOME"/.local/share/applications/firefox.webapp-*.desktop 2>/dev/null \
-        | head -n 1 | xargs -r basename | sed 's/\.desktop$//'
+    # grep finding nothing is a normal result here, not an error: without the
+    # "|| true", set -euo pipefail would stop the whole script.
+    local file
+    file="$(grep -l -i -E "^(Exec|Name)=.*$1" "$HOME"/.local/share/applications/firefox.webapp-*.desktop 2>/dev/null | head -n 1)" || true
+    [ -n "$file" ] && basename "$file" .desktop
+    return 0
 }
 
 setup_work_apps() {
@@ -239,7 +243,7 @@ setup_work_apps() {
 
     echo "Generating sway config for the work web apps..."
     local teams outlook zulip kellokortti out
-    teams="$(find_webapp 'teams\.microsoft\.com')"
+    teams="$(find_webapp 'teams\.(microsoft\.com|cloud\.microsoft)')"
     outlook="$(find_webapp 'outlook\.(cloud\.microsoft|office\.com|office365\.com|live\.com)')"
     zulip="$(find_webapp 'zulip')"
     kellokortti="$(find_webapp 'kellokortti')"   # optional, goes to workspace 2
