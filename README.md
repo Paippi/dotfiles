@@ -122,17 +122,44 @@ Mostly i3's defaults. The additions and changes:
 | `$mod+p` | Python calculator scratchpad |
 | `$mod+o` | ping scratchpad |
 
+## Monitors
+
+Monitor layouts are in `~/.config/kanshi/config`, not in the sway config.
+kanshi applies the profile that matches the connected monitors whenever one is
+plugged in or out, and re-reads its config when sway reloads (`$mod+Shift+c`).
+A profile only applies when exactly its monitors are connected, so profiles
+for other machines do no harm.
+
+```
+profile work {
+    output eDP-1 enable mode 1920x1200 position 0,0
+    output "Make Model Serial" enable mode 2560x1440 position 1920,0
+}
+```
+
+- Name external monitors by make, model and serial (as shown by
+  `swaymsg -t get_outputs`) rather than `DP-*`, which can change between docks.
+- Positions are in logical pixels: a monitor's width divided by its `scale`.
+  When scaling a monitor, move the ones to its right, or the cursor can't
+  cross the gap. E.g. with `scale 1.25`, a 1920 wide screen is 1536 wide.
+- Don't put `output` lines in the sway config; they'd override kanshi's on
+  reload.
+
 ## Machine-specific settings
 
 Anything in `~/.config/sway/config.d/` is read at the end of the sway config
-and is ignored by git. Use it for monitor layouts, scaling and work-only
-apps, e.g. `~/.config/sway/config.d/outputs`:
+and is ignored by git. Use it for settings that only fit one machine, such as
+work-only apps (`work-apps`, written by `--work-apps`) or which monitor each
+workspace opens on, e.g. `~/.config/sway/config.d/workspaces`:
 
 ```
-output eDP-1 scale 1.25
+set $mon_middle "Make Model Serial"
+workspace $ws1 output $mon_middle eDP-1
+workspace $ws2 output eDP-1
 ```
 
-`swaymsg -t get_outputs` lists the monitor names.
+A workspace opens on the first listed monitor that's connected, and moves back
+to it when that monitor is plugged in again.
 
 ## Colours
 
