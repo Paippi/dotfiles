@@ -36,7 +36,7 @@ sudo pacman --noconfirm --needed -Syu \
     xdg-desktop-portal-wlr i3blocks grim slurp playerctl brightnessctl gettext   \
     gsettings-desktop-schemas dconf                                              \
     wf-recorder ffmpeg mako libnotify                                            \
-    swayimg xdg-utils                                                            \
+    swayimg xdg-utils kanshi                                                     \
     base base-devel htop unzip neovim git curl wget rsync ranger                 \
     alsa-utils pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol     \
     sof-firmware alsa-ucm-conf linux-firmware                                    \

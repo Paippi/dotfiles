@@ -38,7 +38,7 @@ sudo apt-get install -y \
     gettext-base autoconf automake pkg-config libgtk-3-bin                 \
     libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend       \
     wf-recorder ffmpeg mako-notifier libnotify-bin                         \
-    swayimg xdg-utils                                                      \
+    swayimg xdg-utils kanshi                                               \
     htop unzip neovim build-essential git curl wget rsync ranger           \
     alsa-utils pipewire-pulse pipewire-alsa wireplumber pavucontrol        \
     firefox-esr flatpak                                                    \

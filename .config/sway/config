@@ -287,6 +287,10 @@ exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DE
 # Notifications (e.g. "Recording started"), top right of the screen
 exec mako
 
+# Monitor layouts (~/.config/kanshi/config)
+exec kanshi
+exec_always kanshictl reload
+
 # Dark theme for apps, set on every login so any machine using this config
 # gets it. color-scheme is the "prefer dark" hint read by websites and newer
 # GTK apps; gtk-theme is the actual theme most GTK apps draw themselves with.

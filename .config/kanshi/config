@@ -1,0 +1,19 @@
+# Monitor layouts, switched automatically when monitors are (un)plugged.
+# kanshi picks the first profile whose outputs match exactly the ones that
+# are connected. Started from the sway config.
+# Monitors are matched by make, model and serial ("make model serial", as in
+# swaymsg -t get_outputs), since the DP-* names can change between docks.
+# Apply changes with: kanshictl reload
+# Location: ~/.config/kanshi/config
+
+# Work desk: laptop on the left, two Fujitsu QHD monitors to the right.
+profile work {
+    output eDP-1 enable mode 1920x1200 position 0,0
+    output "Fujitsu Siemens Computers GmbH B27-9 TS QHD YVEB016234" enable mode 2560x1440 position 1920,0
+    output "Fujitsu Siemens Computers GmbH B27-9 TS QHD YVEB017842" enable mode 2560x1440 position 4480,0
+}
+
+# Laptop on its own.
+profile laptop {
+    output eDP-1 enable
+}
