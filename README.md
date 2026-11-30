@@ -57,8 +57,8 @@ screen, or set `user-session=sway` under `[Seat:*]` in `/etc/lightdm/lightdm.con
 ### Work machine (`--work-apps`)
 
 1. Run the script once without the flag.
-2. In Firefox, add Teams, Outlook, Zulip and (optionally) Kellokortti as web
-   apps ("Add to taskbar").
+2. Set up Firefox (see [3. Firefox](#3-firefox)), then add Teams, Outlook,
+   Zulip and (optionally) Kellokortti as web apps ("Add to taskbar").
 3. Save the VPN username and password in NetworkManager, so it can connect
    unattended: in `/etc/NetworkManager/system-connections/<VPN>.nmconnection`
    add `username=` and `password-flags=0` under `[vpn]`, and `password=` under
@@ -73,6 +73,20 @@ screen, or set `user-session=sway` under `[Seat:*]` in `/etc/lightdm/lightdm.con
      "`<VPN> (shared)`", that asks for credentials (e.g. for IT)
 
 Re-run with `--work-apps` after recreating a web app, since the IDs change.
+
+## 3. Firefox
+
+These settings live in the Firefox profile, so set them by hand on each new
+machine. Open `about:config` and set:
+
+| Setting | Value | Why |
+|---|---|---|
+| `browser.tabs.inTitlebar` | `0` | No minimise/maximise/close buttons; sway draws the window frame. Same as ticking **Title Bar** in Customize Toolbar. |
+| `browser.fullscreen.autohide` | `false` | Keep the toolbar visible in full screen. |
+| `browser.taskbarTabs.enabled` | `true` | Web apps ("Add to taskbar"), used on the work machine. |
+
+Restart Firefox afterwards, including any web apps. Policies set by IT, such
+as CA certificates, come from `policies.json` and aren't affected.
 
 ## Sway keybindings
 
