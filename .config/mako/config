@@ -28,3 +28,12 @@ text-color=#808080
 [urgency=critical]
 border-color=#ff5faf
 default-timeout=0
+
+# readme-demo.sh: while it captures, every notification is hidden except its
+# own, so real ones (messages, mail) can't end up in the README pictures.
+# Later sections override earlier ones when both match.
+[mode=readme-demo]
+invisible=1
+
+[mode=readme-demo app-name=readme-demo]
+invisible=0

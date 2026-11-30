@@ -57,6 +57,7 @@ cleanup() {
     # Reload restores the real bar and, with the exec_always wallpaper line
     # in the sway config, the real wallpaper; then go back where we were.
     [ -n "${plain_bg_pid:-}" ] && kill "$plain_bg_pid" 2>/dev/null || true
+    makoctl mode -r readme-demo >/dev/null 2>&1 || true
     swaymsg reload >/dev/null
     sleep 1
     swaymsg workspace "$original_ws" >/dev/null
@@ -153,6 +154,22 @@ SH
 
 # --- Staging -----------------------------------------------------------------
 
+# Only the demo's own notifications while capturing: the [mode=readme-demo]
+# sections in ~/.config/mako/config hide everything else (e.g. chat messages).
+SHOW_NOTIFICATIONS=0
+if command -v makoctl >/dev/null && grep -qs '^\[mode=readme-demo\]' "$HOME/.config/mako/config" \
+    && makoctl mode -a readme-demo >/dev/null 2>&1; then
+    SHOW_NOTIFICATIONS=1
+else
+    echo "Note: mako's readme-demo mode isn't set up, so notifications are left out." >&2
+fi
+
+demo_notification() {
+    [ "$SHOW_NOTIFICATIONS" -eq 1 ] || return 0
+    notify-send -a readme-demo -t "$1" "Copied to clipboard (from selection)" \
+        "ip.addr == 10.0.0.12 && tcp.port == 51234 && ip.addr == 10.0.0.40 && tcp.port == 443"
+}
+
 # Plain background while capturing, so the wallpaper (which may not be yours
 # to publish) never shows up in the pictures.
 pkill -x swaybg 2>/dev/null || true
@@ -225,6 +242,8 @@ if [ "$RECORD" -eq 1 ]; then
     show_launcher 2.5
     pkill -x fuzzel || true
     sleep 0.5
+    demo_notification 3000
+    sleep 3.5
     swaymsg layout tabbed >/dev/null;       sleep 1.5
     swaymsg layout toggle split >/dev/null; sleep 1.5
     pkill -INT -x wf-recorder || true
@@ -241,6 +260,7 @@ fi
 
 # --- Screenshot --------------------------------------------------------------
 
+demo_notification 8000
 show_launcher 1.5
 grim -o "$output" "$OUT/screenshot.png"
 echo "Screenshot: $OUT/screenshot.png"
