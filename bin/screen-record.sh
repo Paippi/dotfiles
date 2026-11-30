@@ -3,7 +3,7 @@
 #   First press:  drag to select an area, or click a monitor to record all of it
 #                 (Escape cancels).
 #   Second press: stop. The video is saved in ~/videos.
-# Location: ~/.config/sway/screen-record.sh
+# Location: ~/bin/screen-record.sh
 
 dir="$HOME/videos"
 

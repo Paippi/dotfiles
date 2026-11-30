@@ -5,10 +5,14 @@ PROTO_TABLE = {6: "tcp.port", 17: "udp.port"}
 
 def main():
     for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
         try:
-            print(convert_to_wireshark(line), end="")
-        except:
-            print(line, end="")
+            # One filter per line (end="" used to join several lines together).
+            print(convert_to_wireshark(line))
+        except (ValueError, KeyError):
+            print(line)
             print("invalid input in stdin", file=sys.stderr)
 
 def convert_to_wireshark(flow_id):

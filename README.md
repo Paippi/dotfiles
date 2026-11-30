@@ -89,6 +89,7 @@ Mostly i3's defaults. The additions and changes:
 | `$mod+Shift+x` | lock screen |
 | `$mod+Shift+s` | screenshot of an area to the clipboard |
 | `$mod+Shift+r` | start/stop screen recording (saved in `~/videos`) |
+| `$mod+Shift+w` | turn the selected flow id into a Wireshark filter on the clipboard |
 | `$mod+n` | undo an accidental split (`$mod+y` / `$mod+u`) |
 | `$mod+p` | Python calculator scratchpad |
 | `$mod+o` | ping scratchpad |
