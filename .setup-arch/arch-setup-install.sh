@@ -139,6 +139,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 # it understand the standard library. rustup isn't on PATH yet in this script.
 "$HOME/.cargo/bin/rustup" component add rust-analyzer rust-src
 
+echo "Installing dust (a more readable du)..."
+# Builds from source; skipped when the latest version is already installed.
+"$HOME/.cargo/bin/cargo" install du-dust
+
 echo "Creating swap file, this is not necessary if using swap partition"
 if [ -e /swapfile ]; then
     echo "/swapfile already exists, skipping."
