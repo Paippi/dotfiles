@@ -84,6 +84,20 @@ machine. Open `about:config` and set:
 | `browser.tabs.inTitlebar` | `0` | No minimise/maximise/close buttons; sway draws the window frame. Same as ticking **Title Bar** in Customize Toolbar. |
 | `browser.fullscreen.autohide` | `false` | Keep the toolbar visible in full screen. |
 | `browser.taskbarTabs.enabled` | `true` | Web apps ("Add to taskbar"), used on the work machine. |
+| `toolkit.legacyUserProfileCustomizations.stylesheets` | `true` | Lets Firefox read `userChrome.css` (below). |
+
+Then hide the remaining window buttons (shown in full screen) and the tabs'
+close buttons. In `about:support`, open the **Profile Directory** and create
+`chrome/userChrome.css` in it:
+
+```css
+/* No minimise/restore/close buttons, also in full screen; sway handles windows. */
+#window-controls,
+.titlebar-buttonbox-container { display: none !important; }
+
+/* No close button on tabs (middle-click or Ctrl+W closes them). */
+.tab-close-button.close-icon { display: none; }
+```
 
 Restart Firefox afterwards, including any web apps. Policies set by IT, such
 as CA certificates, come from `policies.json` and aren't affected.
