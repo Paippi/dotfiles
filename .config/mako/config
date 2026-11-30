@@ -37,3 +37,10 @@ invisible=1
 
 [mode=readme-demo app-name=readme-demo]
 invisible=0
+
+# Do not disturb: no pop-ups at all. Switched on while sharing the screen
+# (see ~/.config/xdg-desktop-portal-wlr/config), or by hand with
+#   makoctl mode -a do-not-disturb      (off: makoctl mode -r do-not-disturb)
+# Last in the file so it wins over the modes above.
+[mode=do-not-disturb]
+invisible=1

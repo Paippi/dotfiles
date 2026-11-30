@@ -7,3 +7,8 @@
 [screencast]
 chooser_type=dmenu
 chooser_cmd=fuzzel --dmenu --prompt "Share: " --lines 10
+
+# Hide notifications while sharing, so messages don't pop up in front of an
+# audience. Uses the do-not-disturb mode defined in ~/.config/mako/config.
+exec_before=makoctl mode -a do-not-disturb
+exec_after=makoctl mode -r do-not-disturb
