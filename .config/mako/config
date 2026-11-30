@@ -1,7 +1,30 @@
 # mako: notification pop-ups (started by the sway config).
+# PaperColor colours, matching fuzzel and the window borders.
 # Location: ~/.config/mako/config
 # Apply changes with: makoctl reload
 
 # Hide notifications after 3 seconds, unless the program asks for its own
 # time (e.g. screen-record.sh uses 2 and 4 seconds). 0 would mean "never".
 default-timeout=3000
+
+font=Inter 11
+background-color=#262626
+text-color=#d0d0d0
+border-color=#558b2e
+border-size=2
+border-radius=6
+padding=12,16
+margin=12
+width=380
+progress-color=over #3a3a3a
+
+# Low priority: no green, so they stand out less.
+[urgency=low]
+border-color=#3a3a3a
+text-color=#808080
+
+# Critical (e.g. battery almost empty): pink border, and they stay until
+# clicked so they can't be missed.
+[urgency=critical]
+border-color=#ff5faf
+default-timeout=0
