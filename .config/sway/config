@@ -265,12 +265,15 @@ bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && pkill -
 bindsym XF86MonBrightnessUp exec brightnessctl set -- +10%
 bindsym XF86MonBrightnessDown exec brightnessctl set -- -10%
 
-# screenshot of a selected area to the clipboard (was import | xclip)
-bindsym --release $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy -t image/png
+# screenshot of a selected area to the clipboard
+bindsym --release $mod+Shift+s exec ~/bin/screenshot.sh
 
 # screen recording toggle: select an area or click a monitor, press again to stop
 # (saved in ~/videos)
-bindsym $mod+Shift+r exec ~/.config/sway/screen-record.sh
+bindsym $mod+Shift+r exec ~/bin/screen-record.sh
+
+# Convert flow id to wireshark filter
+bindsym $mod+Shift+w exec ~/bin/convert-to-wireshark.sh
 
 ### Autostart ###############################################################
 
