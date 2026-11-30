@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Convert the selected flow id (e.g. 10.0.0.1:51234-10.0.0.2:443-6) into a
-# Wireshark display filter and put it on the clipboard.
-# Bound to $mod+Shift+w: select the flow id with the mouse, press the keys,
-# then paste the filter into Wireshark with Ctrl+V.
+# Convert a flow id (e.g. 10.0.0.1:51234-10.0.0.2:443-6) into a Wireshark
+# display filter and put it on the clipboard. Bound to $mod+Shift+w.
+#
+# Where the flow id is taken from, first one that converts wins:
+#   1. the text selected with the mouse (primary selection)
+#   2. the clipboard, e.g. after yanking it in Neovim or pressing Ctrl+Shift+C
+# Then paste the filter into Wireshark with Ctrl+V.
 # Location: ~/bin/convert-to-wireshark.sh
 
 # The .py next to this script, by full path: sway's PATH may not include ~/bin.
@@ -13,19 +16,27 @@ notify() {
     notify-send -a "Wireshark filter" "$@" >/dev/null 2>&1 &
 }
 
-# The primary selection is the text currently selected with the mouse.
-input="$(wl-paste --primary --no-newline 2>/dev/null)"
-if [ -z "$input" ]; then
-    notify "Nothing selected" "Select a flow id first, then press Super+Shift+W."
-    exit 1
-fi
+# Print the filter for $1, or fail if $1 isn't a flow id. The converter
+# prints its input unchanged when it can't convert it.
+convert() {
+    local text="$1" filter
+    [ -n "$text" ] || return 1
+    filter="$(printf '%s\n' "$text" | "$here/convert-to-wireshark.py" 2>/dev/null)"
+    [ -n "$filter" ] && [ "$filter" != "$text" ] || return 1
+    printf '%s' "$filter"
+}
 
-# The converter prints the input unchanged if it can't convert it.
-filter="$(printf '%s\n' "$input" | "$here/convert-to-wireshark.py" 2>/dev/null)"
-if [ -z "$filter" ] || [ "$filter" = "$input" ]; then
-    notify "Not a flow id" "$input"
+selection="$(wl-paste --primary --no-newline 2>/dev/null)"
+clipboard="$(wl-paste --no-newline 2>/dev/null)"
+
+if filter="$(convert "$selection")"; then
+    source="selection"
+elif filter="$(convert "$clipboard")"; then
+    source="clipboard"
+else
+    notify "No flow id found" "Neither the selected text nor the clipboard is a flow id."
     exit 1
 fi
 
 printf '%s' "$filter" | wl-copy
-notify "Copied to clipboard" "$filter"
+notify "Copied to clipboard (from $source)" "$filter"
