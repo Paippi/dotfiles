@@ -299,7 +299,7 @@ Try commenting out `load-module module-suspend-on-idle` from `/etc/pulse/default
 Likely coc has updated its requirements run
 
 ```
-$ fix_coc.sh
+$ fix-coc.sh
 ```
 
 ## In Case of Connection Problems with Mirrors
