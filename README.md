@@ -47,8 +47,8 @@ the apt sources (for audio firmware).
 $ $HOME/.setup-deb/deb-setup-install.sh [--backports-kernel] [--work-apps]
 ```
 
-- `--backports-kernel` installs the newer kernel and audio firmware from
-  Debian backports. Needed e.g. for ThinkPad P16 Gen 3 speakers and mics.
+- `--backports-kernel` Install the newer kernel and audio firmware from Debian
+  backports (needed e.g. for ThinkPad P16 Gen 3 audio)
 - `--work-apps` sets up the work machine extras (see below).
 
 The script is safe to re-run. With LightDM, pick the Sway session at the login

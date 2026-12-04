@@ -13,6 +13,12 @@ profile work {
     output "Fujitsu Siemens Computers GmbH B27-9 TS QHD YVEB017842" enable mode 2560x1440 position 4096,0
 }
 
+profile home {
+    output "PKB Viseo273D LZDEE0014201" enable mode 1920x1080@60Hz position 0,0
+    output "ASUSTek COMPUTER INC ASUS VP28U 0x000282F1" enable mode 3840x2160@59.997Hz position 1920,0 scale 2
+    output eDP-1 enable mode 1920x1200 position 3840,0 scale 1.25
+}
+
 # Laptop on its own.
 profile laptop {
     output eDP-1 enable scale 1.25

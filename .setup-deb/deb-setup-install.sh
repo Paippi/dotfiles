@@ -7,8 +7,8 @@ WORK_APPS=0
 
 usage() {
     echo "Usage: $0 [--backports-kernel] [--work-apps]"
-    echo "  --backports-kernel   Install the newer kernel and audio firmware from"
-    echo "                       Debian backports (needed e.g. for ThinkPad P16 Gen 3 audio)"
+    echo "  --backports-kernel   Install the newer kernel, firmware and Mesa from Debian"
+    echo "                       backports (needed e.g. for ThinkPad P16 Gen 3 audio and HDMI)"
     echo "  --work-apps          Work machine setup: generate the sway config for the"
     echo "                       Teams/Outlook/Zulip Firefox web apps and install the"
     echo "                       VPN auto-connect script. Create the web apps in"
@@ -80,9 +80,12 @@ if [ "$BACKPORTS_KERNEL" -eq 1 ]; then
     if dpkg -s openvpn-dco-dkms >/dev/null 2>&1; then
         sudo apt-get purge -y openvpn-dco-dkms
     fi
+    # Newer Mesa as well: sway needs it to drive screens on the NVIDIA card
+    # (e.g. the P16 Gen 3's HDMI port, wired to its Blackwell GPU).
     sudo apt-get install -y -t "${codename}-backports" \
         linux-image-amd64 linux-headers-amd64 \
-        firmware-sof-signed firmware-cirrus firmware-misc-nonfree alsa-ucm-conf
+        firmware-sof-signed firmware-cirrus firmware-misc-nonfree alsa-ucm-conf \
+        mesa-vulkan-drivers libgl1-mesa-dri libegl-mesa0 libgbm1
     echo "Reboot afterwards to use the new kernel."
 fi
 
