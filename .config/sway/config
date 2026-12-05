@@ -297,6 +297,9 @@ exec_always sh -c 'pkill -HUP -x kanshi || exec kanshi'
 exec_always gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 exec_always gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 
+# foot's colour section names depend on its version; see make-colors.sh.
+exec_always ~/.config/foot/make-colors.sh
+
 # Machine-specific settings (monitor layout, scaling, work apps, etc.) go in
 # ~/.config/sway/config.d/, which can stay out of the dotfiles repo.
 # Included near the end so those files can use $ws1..$ws10 and $term.
