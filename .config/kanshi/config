@@ -7,16 +7,23 @@
 # Location: ~/.config/kanshi/config
 
 # Work desk: laptop on the left, two Fujitsu QHD monitors to the right.
-profile work {
+profile work-laptop {
     output eDP-1 enable mode 1920x1200 position 0,0 scale 1.25
     output "Fujitsu Siemens Computers GmbH B27-9 TS QHD YVEB016234" enable mode 2560x1440 position 1536,0
     output "Fujitsu Siemens Computers GmbH B27-9 TS QHD YVEB017842" enable mode 2560x1440 position 4096,0
 }
 
-profile home {
+# Home desk with the laptop: PKB, ASUS 4K, laptop screen.
+profile home-laptop {
     output "PKB Viseo273D LZDEE0014201" enable mode 1920x1080@60Hz position 0,0
     output "ASUSTek COMPUTER INC ASUS VP28U 0x000282F1" enable mode 3840x2160@59.997Hz position 1920,0 scale 2
     output eDP-1 enable mode 1920x1200 position 3840,0 scale 1.25
+}
+
+# Home desk with the main PC: PKB and ASUS 4K.
+profile home-pc {
+    output "PKB Viseo273D LZDEE0014201" enable mode 1920x1080@60Hz position 0,0
+    output "ASUSTek COMPUTER INC ASUS VP28U 0x000282F1" enable mode 3840x2160@59.997Hz position 1920,0 scale 2
 }
 
 # Laptop on its own.
