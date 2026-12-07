@@ -13,7 +13,7 @@ sudo systemctl enable --now dhcpcd
 echo "Temporarily disabling IPv6, because some mirrors don't work 100% of the time when IPv6 is enabled..."
 sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
 # Re-enable IPv6 when the script ends, even if a step fails.
-trap 'sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 >/dev/null' EXIT
+trap 'sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 >/dev/null; sudo dhcpcd -n >/dev/null 2>&1 || true' EXIT
 
 echo "Enable mirrors"
 sudo chown root:root "$HOME/.system-config/pacman.conf"
@@ -176,14 +176,14 @@ echo "You might need to install these manually if vim exits before waiting for t
 vim -c ':CocInstall coc-rust-analyzer coc-pyright coc-json coc-tsserver coc-toml' -c 'qa!' \
     || echo "Warning: CocInstall reported errors, run it again inside vim." >&2
 
-# TODO: automate
-echo "From Firefox set tab auto close off"
-echo "about:config -> browser.fullscreen.autohide = false"
-
 echo "Install CPU hardware bug and security fixes"
 echo "Depending on your CPU either install amd-ucode or intel-ucode"
 
 echo "If using windows dualboot you might want to set RTC to use local time."
 echo "$ timedatectl set-local-rtc 1"
+
+echo "Pointing /etc/resolv.conf at systemd-resolved..."
+# DNS servers then come from DHCP (via dhcpcd) through systemd-resolved.
+sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
 echo "Done. Re-enabling IPv6."
