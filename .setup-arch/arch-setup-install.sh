@@ -45,10 +45,15 @@ sudo pacman --noconfirm --needed -Syu \
     powerline powerline-fonts                                                    \
     python pyenv openssl zlib xz tk                                              \
     ctags nodejs npm sysstat iw acpi iwd dhcpcd openssh systemd-resolvconf       \
-    imagemagick zsh util-linux linux-headers dkms
+    imagemagick zsh util-linux linux-headers dkms mpv vlc vlc-plugins-all
 
 echo "Setting swayimg as the default image viewer..."
 xdg-mime default swayimg.desktop image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff
+
+echo "Setting mpv as the default video and audio player..."
+xdg-mime default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime \
+    video/x-msvideo video/mpeg video/ogg audio/mpeg audio/flac audio/ogg \
+    audio/x-wav audio/mp4 audio/opus
 
 # Basic networking setup. Systemd-networkd is required for systemd-resolved, which will
 # manage dns settings... This isn't absolutely required, but services like VPN might not
