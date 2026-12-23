@@ -45,7 +45,8 @@ sudo pacman --noconfirm --needed -Syu \
     powerline powerline-fonts                                                    \
     python pyenv openssl zlib xz tk                                              \
     ctags nodejs npm sysstat iw acpi iwd dhcpcd openssh systemd-resolvconf       \
-    imagemagick zsh util-linux linux-headers dkms mpv vlc vlc-plugins-all
+    imagemagick zsh util-linux linux-headers dkms mpv vlc vlc-plugins-all        \
+    qt5ct qt6ct
 
 echo "Setting swayimg as the default image viewer..."
 xdg-mime default swayimg.desktop image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff
@@ -54,6 +55,23 @@ echo "Setting mpv as the default video and audio player..."
 xdg-mime default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime \
     video/x-msvideo video/mpeg video/ogg audio/mpeg audio/flac audio/ogg \
     audio/x-wav audio/mp4 audio/opus
+
+echo "Setting up the PaperColor theme for Qt apps (VLC, Wireshark)..."
+# qt5ct themes Qt 5 apps (VLC), qt6ct Qt 6 apps (Wireshark). Both read the
+# same palette, ~/.config/qt5ct/colors/PaperColor.conf (in the dotfiles).
+mkdir -p "$HOME/.config/qt5ct" "$HOME/.config/qt6ct" "$HOME/.local/share/applications"
+envsubst '${HOME}' < "$HOME/.config_templates/qtct.conf" > "$HOME/.config/qt5ct/qt5ct.conf"
+envsubst '${HOME}' < "$HOME/.config_templates/qtct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
+# Qt apps only use qt5ct/qt6ct when QT_QPA_PLATFORMTHEME says so. Set it per
+# app, in a copy of the app's .desktop file, so nothing else is affected.
+qt_theme_app() {   # $1 = .desktop file name, $2 = qt5ct or qt6ct
+    local src="/usr/share/applications/$1"
+    [ -f "$src" ] || return 0
+    sed "s|^Exec=|Exec=env QT_QPA_PLATFORMTHEME=$2 |" "$src" \
+        > "$HOME/.local/share/applications/$1"
+}
+qt_theme_app vlc.desktop qt5ct
+qt_theme_app org.wireshark.Wireshark.desktop qt6ct
 
 # Basic networking setup. Systemd-networkd is required for systemd-resolved, which will
 # manage dns settings... This isn't absolutely required, but services like VPN might not

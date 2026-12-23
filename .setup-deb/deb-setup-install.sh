@@ -46,7 +46,8 @@ sudo apt-get install -y \
     fonts-inter powerline                                                  \
     universal-ctags nodejs npm                                             \
     sysstat iw acpi openssh-client openssh-server                          \
-    imagemagick zsh util-linux linux-headers-amd64 dkms mpv vlc
+    imagemagick zsh util-linux linux-headers-amd64 dkms mpv vlc            \
+    qt5ct qt6ct
 # Networking is left to Debian's NetworkManager. iwd, dhcpcd and
 # systemd-resolved (used on Arch) conflict with it: installing
 # systemd-resolved replaces /etc/resolv.conf and breaks DNS mid-script.
@@ -58,6 +59,23 @@ echo "Setting mpv as the default video and audio player..."
 xdg-mime default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime \
     video/x-msvideo video/mpeg video/ogg audio/mpeg audio/flac audio/ogg \
     audio/x-wav audio/mp4 audio/opus
+
+echo "Setting up the PaperColor theme for Qt apps (VLC, Wireshark)..."
+# qt5ct themes Qt 5 apps (VLC), qt6ct Qt 6 apps (Wireshark). Both read the
+# same palette, ~/.config/qt5ct/colors/PaperColor.conf (in the dotfiles).
+mkdir -p "$HOME/.config/qt5ct" "$HOME/.config/qt6ct" "$HOME/.local/share/applications"
+envsubst '${HOME}' < "$HOME/.config_templates/qtct.conf" > "$HOME/.config/qt5ct/qt5ct.conf"
+envsubst '${HOME}' < "$HOME/.config_templates/qtct.conf" > "$HOME/.config/qt6ct/qt6ct.conf"
+# Qt apps only use qt5ct/qt6ct when QT_QPA_PLATFORMTHEME says so. Set it per
+# app, in a copy of the app's .desktop file, so nothing else is affected.
+qt_theme_app() {   # $1 = .desktop file name, $2 = qt5ct or qt6ct
+    local src="/usr/share/applications/$1"
+    [ -f "$src" ] || return 0
+    sed "s|^Exec=|Exec=env QT_QPA_PLATFORMTHEME=$2 |" "$src" \
+        > "$HOME/.local/share/applications/$1"
+}
+qt_theme_app vlc.desktop qt5ct
+qt_theme_app org.wireshark.Wireshark.desktop qt6ct
 
 echo "Installing firmware..."
 # Audio/DSP firmware for newer Intel laptops (SOF, Cirrus codecs and
