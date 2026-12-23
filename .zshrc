@@ -115,6 +115,11 @@ eval "$(pyenv init - zsh)"
 alias vim=nvim
 alias python=python3
 
+# PaperColor Qt theme (qt5ct/qt6ct, see ~/.config/qt5ct/colors/PaperColor.conf)
+# also when VLC and Wireshark are started from the terminal.
+alias vlc='QT_QPA_PLATFORMTHEME=qt5ct vlc'
+alias wireshark='QT_QPA_PLATFORMTHEME=qt6ct wireshark'
+
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
