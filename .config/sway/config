@@ -300,6 +300,14 @@ exec_always gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 # foot's colour section names depend on its version; see make-colors.sh.
 exec_always ~/.config/foot/make-colors.sh
 
+# Don't let apps take over the sway key bindings (x2go, Wireshark and other
+# X11 apps can grab the whole keyboard, so $mod+f etc. stop working there).
+for_window [shell="xwayland"] shortcuts_inhibitor disable
+for_window [app_id="org.wireshark.Wireshark"] shortcuts_inhibitor disable
+
+# Way out if some other window still captures the keys.
+bindsym --inhibited $mod+Escape seat - shortcuts_inhibitor deactivate
+
 # Machine-specific settings (monitor layout, scaling, work apps, etc.) go in
 # ~/.config/sway/config.d/, which can stay out of the dotfiles repo.
 # Included near the end so those files can use $ws1..$ws10 and $term.
