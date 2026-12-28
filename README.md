@@ -47,8 +47,8 @@ the apt sources (for audio firmware).
 $ $HOME/.setup-deb/deb-setup-install.sh [--backports-kernel] [--work-apps]
 ```
 
-- `--backports-kernel` Install the newer kernel and audio firmware from Debian
-  backports (needed e.g. for ThinkPad P16 Gen 3 audio)
+- `--backports-kernel` installs the newer kernel and audio firmware from
+  Debian backports. Needed e.g. for ThinkPad P16 Gen 3 speakers and mics.
 - `--work-apps` sets up the work machine extras (see below).
 
 The script is safe to re-run. With LightDM, pick the Sway session at the login
@@ -163,7 +163,7 @@ to it when that monitor is plugged in again.
 
 ## Colours
 
-The terminal palette in `.config/foot/foot.ini` is PaperColor dark, in the
+The terminal palette in `.config/foot/palette.ini` is PaperColor dark, in the
 theme's own slot order except that slots 9 and 13 are swapped, so bright red
 is pink. The window border, cursor and fuzzel border use `#558b2e`.
 
@@ -173,6 +173,10 @@ red/green/yellow/blue messages. To try a palette without changing the config:
 ```
 $ foot -c ~/foot-test.ini --hold colortest.sh
 ```
+
+**Kodi:** run `~/bin/kodi-papercolor.sh`, enable "Estuary PaperColor" in
+Add-ons → My add-ons → Look and feel → Skin, then pick it under
+Settings → Interface → Skin, and choose Colours: PaperColor.
 
 ## Keeping track of configuration changes
 
