@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  PaperColor dark colour theme for Kodi's Estuary skin, with the border green
+  (#558b2e) as the focus colour. Colours are AARRGGBB.
+  Colours not listed here come from Estuary's own defaults.xml.
+  Installed by ~/bin/kodi-papercolor.sh into a personal copy of Estuary.
+  Location: ~/.config_templates/kodi-papercolor.xml
+-->
+<colors>
+	<!-- Backgrounds: PaperColor's near-blacks instead of Estuary's blue. -->
+	<color name="primary_background">FF262626</color>
+	<color name="secondary_background">33558B2E</color>
+	<color name="background">FF1C1C1C</color>
+	<color name="bg_image">FF4E4E4E</color>
+	<color name="bg_overlay">20D0D0D0</color>
+	<color name="dialog_tint">FF1C1C1C</color>
+	<color name="dialog_header_tint">FF303030</color>
+
+	<!-- Text -->
+	<color name="white">FFD0D0D0</color>
+	<color name="grey">FF808080</color>
+	<color name="blue">FF5FAFD7</color>
+	<color name="red">FFFF5FAF</color>
+
+	<!-- Focus and selection: the border green, and PaperColor's yellow for
+	     selected items (Estuary's default is amber). -->
+	<color name="button_focus">FF558B2E</color>
+	<color name="button_alt_focus">80558B2E</color>
+	<color name="selected">FFD7AF5F</color>
+</colors>
