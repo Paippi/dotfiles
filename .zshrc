@@ -6,7 +6,6 @@ export GPG_TTY
 # Path to your oh-my-zsh installation.
   export ZSH=$HOME/.oh-my-zsh
   export PATH="${PATH}:$HOME/bin:/snap/bin:$HOME/.local/bin:/usr/local/go/bin:$HOME/go/bin:/usr/local/cuda-11.8/bin"
-  export VISUAL="vim"
   export PYLINTRC="$HOME/.pylintrc"
   export RANGER_LOAD_DEFAULT_RC=FALSE
   export BROWSER=/usr/bin/firefox

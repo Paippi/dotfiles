@@ -37,7 +37,7 @@ floating_modifier $mod normal
 
 # start a terminal
 bindsym $mod+Return exec $term
-bindsym $mod+Shift+Return exec $term -e ranger
+bindsym $mod+Shift+Return exec foot zsh -c ranger
 
 # kill focused window
 bindsym $mod+Shift+q kill
