@@ -10,11 +10,6 @@ fi
 
 sudo systemctl enable --now dhcpcd
 
-echo "Temporarily disabling IPv6, because some mirrors don't work 100% of the time when IPv6 is enabled..."
-sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1
-# Re-enable IPv6 when the script ends, even if a step fails.
-trap 'sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 >/dev/null; sudo dhcpcd -n >/dev/null 2>&1 || true' EXIT
-
 echo "Enable mirrors"
 sudo chown root:root "$HOME/.system-config/pacman.conf"
 sudo chmod 0644 "$HOME/.system-config/pacman.conf"
@@ -72,6 +67,18 @@ qt_theme_app() {   # $1 = .desktop file name, $2 = qt5ct or qt6ct
 }
 qt_theme_app vlc.desktop qt5ct
 qt_theme_app org.wireshark.Wireshark.desktop qt6ct
+
+echo "Selecting the PaperColor theme in Wireshark (5.0 and newer)..."
+# Wireshark keeps the theme name in recent_common, which it rewrites itself
+# (window sizes, recent files), so only this one line is set here. The theme
+# file is .local/lib/wireshark/themes/papercolor.jsonc in the dotfiles.
+ws_recent="$HOME/.config/wireshark/recent_common"
+mkdir -p "$(dirname "$ws_recent")"
+if grep -q '^gui\.theme_name:' "$ws_recent" 2>/dev/null; then
+    sed -i 's/^gui\.theme_name:.*/gui.theme_name: papercolor/' "$ws_recent"
+else
+    echo 'gui.theme_name: papercolor' >> "$ws_recent"
+fi
 
 # Basic networking setup. Systemd-networkd is required for systemd-resolved, which will
 # manage dns settings... This isn't absolutely required, but services like VPN might not
@@ -209,4 +216,4 @@ echo "Pointing /etc/resolv.conf at systemd-resolved..."
 # DNS servers then come from DHCP (via dhcpcd) through systemd-resolved.
 sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
 
-echo "Done. Re-enabling IPv6."
+echo "Done."

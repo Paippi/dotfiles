@@ -77,6 +77,18 @@ qt_theme_app() {   # $1 = .desktop file name, $2 = qt5ct or qt6ct
 qt_theme_app vlc.desktop qt5ct
 qt_theme_app org.wireshark.Wireshark.desktop qt6ct
 
+echo "Selecting the PaperColor theme in Wireshark (5.0 and newer)..."
+# Wireshark keeps the theme name in recent_common, which it rewrites itself
+# (window sizes, recent files), so only this one line is set here. The theme
+# file is .local/lib/wireshark/themes/papercolor.jsonc in the dotfiles.
+ws_recent="$HOME/.config/wireshark/recent_common"
+mkdir -p "$(dirname "$ws_recent")"
+if grep -q '^gui\.theme_name:' "$ws_recent" 2>/dev/null; then
+    sed -i 's/^gui\.theme_name:.*/gui.theme_name: papercolor/' "$ws_recent"
+else
+    echo 'gui.theme_name: papercolor' >> "$ws_recent"
+fi
+
 echo "Installing firmware..."
 # Audio/DSP firmware for newer Intel laptops (SOF, Cirrus codecs and
 # amplifiers). Only loaded on hardware that needs it, harmless elsewhere.

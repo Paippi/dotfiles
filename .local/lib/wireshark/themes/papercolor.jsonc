@@ -1,0 +1,38 @@
+// PaperColor dark theme for Wireshark 5, with the border green (#558b2e)
+// for selections. Wireshark 5 on Linux uses its own colour palette instead of
+// qt6ct, so the Qt theme (~/.config/qt5ct/colors/PaperColor.conf) doesn't
+// reach it; this sets the same colours in Wireshark's own theme format.
+// Light and dark use the same colours, so the Appearance mode doesn't matter.
+// Older Wireshark (Debian's 4.x) ignores this folder and uses qt6ct instead.
+// Select it in Edit > Preferences > Appearance > Theme: PaperColor.
+// Location: ~/.local/lib/wireshark/themes/papercolor.jsonc
+{
+    "meta": { "name": "PaperColor", "version": 1 },
+    "brand": {
+        "primary": { "light": "#558b2e", "dark": "#558b2e" }  // the border green
+    },
+    "accent": {
+        "success": { "light": "#5faf00", "dark": "#5faf00" },  // green: valid display filter
+        "warning": { "light": "#d7af5f", "dark": "#d7af5f" },  // yellow
+        "error": { "light": "#ff5faf", "dark": "#ff5faf" },  // pink: invalid display filter
+        "info": { "light": "#5fafd7", "dark": "#5fafd7" }  // blue
+    },
+    "palette": {
+        "window": { "light": "#262626", "dark": "#262626" },  // window and toolbar background
+        "windowText": { "light": "#d0d0d0", "dark": "#d0d0d0" },
+        "base": { "light": "#1c1c1c", "dark": "#1c1c1c" },  // list and text field background
+        "alternateBase": { "light": "#232323", "dark": "#232323" },  // every other packet list row
+        "text": { "light": "#d0d0d0", "dark": "#d0d0d0" },
+        "mid": { "light": "#3a3a3a", "dark": "#3a3a3a" },  // borders
+        "midlight": { "light": "#4e4e4e", "dark": "#4e4e4e" },
+        "highlight": { "light": "#558b2e", "dark": "#558b2e" },  // selection
+        "highlightedText": { "light": "#eeeeee", "dark": "#eeeeee" },
+        "accent": { "light": "#558b2e", "dark": "#558b2e" }
+    },
+    "packets": {
+        "selection": { "light": "#558b2e", "dark": "#558b2e" },  // selected packet
+        "selectionText": { "light": "#eeeeee", "dark": "#eeeeee" },
+        "inactive": { "light": "#3a3a3a", "dark": "#3a3a3a" },  // selected packet when the list isn't focused
+        "inactiveText": { "light": "#d0d0d0", "dark": "#d0d0d0" }
+    }
+}
