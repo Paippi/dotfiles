@@ -278,7 +278,10 @@ bindsym $mod+Shift+w exec ~/bin/convert-to-wireshark.sh
 
 ### Autostart ###############################################################
 
-exec flatpak run com.spotify.Client
+# Spotify at login: native package (Arch: spotify-launcher) if installed,
+# otherwise the Flatpak (Debian).
+exec sh -c 'command -v spotify-launcher >/dev/null && exec spotify-launcher; exec flatpak run com.spotify.Client'
+
 # Telegram at login, except on the work machine. Native package (Arch) if
 # installed, otherwise the Flatpak (Debian).
 exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v Telegram >/dev/null && exec Telegram; exec flatpak run org.telegram.desktop'
@@ -286,6 +289,8 @@ exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v Telegra
 # Discord at login, except on the work machine, and only where it's
 # installed (the PC).
 exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v discord >/dev/null && exec discord'
+
+exec firefox
 
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
