@@ -150,6 +150,7 @@ bindsym $mod+Shift+0 move container to workspace $ws10
 # Native Wayland apps are matched by app_id, XWayland apps by class.
 # Check what a window reports with: swaymsg -t get_tree | grep -e app_id -e '"class"'
 for_window [app_id="spotify"] move to workspace $ws10
+for_window [class="Spotify"] move to workspace $ws10
 assign [app_id="firefox-esr"] $ws1
 assign [app_id="firefox"] $ws1
 assign [app_id="org.telegram.desktop"] $ws4
@@ -278,8 +279,9 @@ bindsym $mod+Shift+w exec ~/bin/convert-to-wireshark.sh
 ### Autostart ###############################################################
 
 exec flatpak run com.spotify.Client
-# Telegram only on machines without the work apps (config.d/work-apps).
-exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] || exec flatpak run org.telegram.desktop'
+# Telegram at login, except on the work machine. Native package (Arch) if
+# installed, otherwise the Flatpak (Debian).
+exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v Telegram >/dev/null && exec Telegram; exec flatpak run org.telegram.desktop'
 
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway

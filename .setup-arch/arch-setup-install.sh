@@ -35,7 +35,7 @@ sudo pacman --noconfirm --needed -Syu \
     base base-devel htop unzip neovim git curl wget rsync ranger                 \
     alsa-utils pipewire pipewire-pulse pipewire-alsa wireplumber pavucontrol     \
     sof-firmware alsa-ucm-conf linux-firmware                                    \
-    firefox flatpak                                                              \
+    firefox flatpak telegram-desktop spotify-launcher                            \
     ttf-bitstream-vera ttf-font-awesome ttf-sourcecodepro-nerd inter-font        \
     powerline powerline-fonts                                                    \
     python pyenv openssl zlib xz tk                                              \
@@ -100,11 +100,6 @@ else
     git clone https://aur.archlinux.org/yay.git "$HOME/3rdparty/yay"
     (cd "$HOME/3rdparty/yay" && makepkg -si --noconfirm)
 fi
-
-echo "Installing Spotify and Telegram from Flathub..."
-# Same as on Debian, so the sway config's `flatpak run ...` lines work on both.
-sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-sudo flatpak install -y --noninteractive flathub com.spotify.Client org.telegram.desktop
 
 echo "Setup i3blocks..."
 i3blocks_dir="$HOME/.config/i3blocks"
