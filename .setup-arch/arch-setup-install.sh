@@ -41,7 +41,7 @@ sudo pacman --noconfirm --needed -Syu \
     python pyenv openssl zlib xz tk                                              \
     ctags nodejs npm sysstat iw acpi iwd dhcpcd openssh systemd-resolvconf       \
     imagemagick zsh util-linux linux-headers dkms mpv vlc vlc-plugins-all        \
-    qt5ct qt6ct
+    qt5ct qt6ct discord
 
 echo "Setting swayimg as the default image viewer..."
 xdg-mime default swayimg.desktop image/png image/jpeg image/gif image/webp image/bmp image/svg+xml image/tiff

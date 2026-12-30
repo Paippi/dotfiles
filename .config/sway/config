@@ -283,6 +283,10 @@ exec flatpak run com.spotify.Client
 # installed, otherwise the Flatpak (Debian).
 exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v Telegram >/dev/null && exec Telegram; exec flatpak run org.telegram.desktop'
 
+# Discord at login, except on the work machine, and only where it's
+# installed (the PC).
+exec sh -c '[ -e ~/.config/sway/config.d/work-apps ] && exit; command -v discord >/dev/null && exec discord'
+
 # Let portals (screen sharing, file pickers) find the Wayland session
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 
